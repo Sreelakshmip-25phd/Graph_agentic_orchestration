@@ -1,0 +1,632 @@
+{
+ "acceptance_overall": 0.883,
+ "acceptance_per_phase": {
+  "A": 0.925,
+  "B": 0.924,
+  "C": 0.806
+ },
+ "sla_violation_rate": 0.0328,
+ "replanned": 87,
+ "migrations": 77,
+ "preemption_events": 110,
+ "preempted_services": 87,
+ "replan_success_rate": 0.816,
+ "displaced_final": 37,
+ "preemption_regret": 0.379,
+ "decision_ms_mean": 207.63,
+ "decision_ms_p95": 852.1,
+ "acceptance_over_time": [
+  {
+   "t": 0.0,
+   "offered": 14,
+   "acceptance": 1.0
+  },
+  {
+   "t": 300.0,
+   "offered": 17,
+   "acceptance": 1.0
+  },
+  {
+   "t": 600.0,
+   "offered": 22,
+   "acceptance": 1.0
+  },
+  {
+   "t": 900.0,
+   "offered": 17,
+   "acceptance": 1.0
+  },
+  {
+   "t": 1200.0,
+   "offered": 39,
+   "acceptance": 1.0
+  },
+  {
+   "t": 1500.0,
+   "offered": 41,
+   "acceptance": 1.0
+  },
+  {
+   "t": 1800.0,
+   "offered": 46,
+   "acceptance": 1.0
+  },
+  {
+   "t": 2100.0,
+   "offered": 48,
+   "acceptance": 0.958
+  },
+  {
+   "t": 2400.0,
+   "offered": 39,
+   "acceptance": 0.872
+  },
+  {
+   "t": 2700.0,
+   "offered": 49,
+   "acceptance": 0.816
+  },
+  {
+   "t": 3000.0,
+   "offered": 37,
+   "acceptance": 0.838
+  },
+  {
+   "t": 3300.0,
+   "offered": 31,
+   "acceptance": 0.742
+  },
+  {
+   "t": 3600.0,
+   "offered": 20,
+   "acceptance": 0.75
+  },
+  {
+   "t": 3900.0,
+   "offered": 11,
+   "acceptance": 0.909
+  },
+  {
+   "t": 4200.0,
+   "offered": 11,
+   "acceptance": 1.0
+  },
+  {
+   "t": 4500.0,
+   "offered": 12,
+   "acceptance": 1.0
+  },
+  {
+   "t": 4800.0,
+   "offered": 22,
+   "acceptance": 1.0
+  },
+  {
+   "t": 5100.0,
+   "offered": 28,
+   "acceptance": 0.964
+  },
+  {
+   "t": 5400.0,
+   "offered": 28,
+   "acceptance": 0.857
+  },
+  {
+   "t": 5700.0,
+   "offered": 31,
+   "acceptance": 0.935
+  },
+  {
+   "t": 6000.0,
+   "offered": 31,
+   "acceptance": 0.871
+  },
+  {
+   "t": 6300.0,
+   "offered": 22,
+   "acceptance": 1.0
+  },
+  {
+   "t": 6600.0,
+   "offered": 21,
+   "acceptance": 1.0
+  },
+  {
+   "t": 6900.0,
+   "offered": 13,
+   "acceptance": 0.846
+  },
+  {
+   "t": 7200.0,
+   "offered": 18,
+   "acceptance": 1.0
+  },
+  {
+   "t": 7500.0,
+   "offered": 33,
+   "acceptance": 0.848
+  },
+  {
+   "t": 7800.0,
+   "offered": 33,
+   "acceptance": 0.879
+  },
+  {
+   "t": 8100.0,
+   "offered": 33,
+   "acceptance": 0.879
+  },
+  {
+   "t": 8400.0,
+   "offered": 15,
+   "acceptance": 1.0
+  },
+  {
+   "t": 8700.0,
+   "offered": 36,
+   "acceptance": 0.861
+  },
+  {
+   "t": 9000.0,
+   "offered": 34,
+   "acceptance": 0.735
+  },
+  {
+   "t": 9300.0,
+   "offered": 32,
+   "acceptance": 0.875
+  },
+  {
+   "t": 9600.0,
+   "offered": 22,
+   "acceptance": 0.773
+  },
+  {
+   "t": 9900.0,
+   "offered": 24,
+   "acceptance": 0.667
+  },
+  {
+   "t": 10200.0,
+   "offered": 46,
+   "acceptance": 0.565
+  },
+  {
+   "t": 10500.0,
+   "offered": 24,
+   "acceptance": 0.833
+  },
+  {
+   "t": 10800.0,
+   "offered": 0,
+   "acceptance": null
+  }
+ ],
+ "adaptation_after_failure": [
+  {
+   "node": "n19",
+   "t_fail": 2700.0,
+   "ar_before": 0.97,
+   "n_before": 230,
+   "ar_after": 0.818,
+   "n_after": 159,
+   "ar_drop": 0.152
+  },
+  {
+   "node": "n28",
+   "t_fail": 5400.0,
+   "ar_before": 0.933,
+   "n_before": 104,
+   "ar_after": 0.918,
+   "n_after": 146,
+   "ar_drop": 0.015
+  },
+  {
+   "node": "n29",
+   "t_fail": 5400.0,
+   "ar_before": 0.933,
+   "n_before": 104,
+   "ar_after": 0.918,
+   "n_after": 146,
+   "ar_drop": 0.015
+  },
+  {
+   "node": "n30",
+   "t_fail": 5400.0,
+   "ar_before": 0.933,
+   "n_before": 104,
+   "ar_after": 0.918,
+   "n_after": 146,
+   "ar_drop": 0.015
+  },
+  {
+   "node": "n31",
+   "t_fail": 5400.0,
+   "ar_before": 0.933,
+   "n_before": 104,
+   "ar_after": 0.918,
+   "n_after": 146,
+   "ar_drop": 0.015
+  },
+  {
+   "node": "n32",
+   "t_fail": 5400.0,
+   "ar_before": 0.933,
+   "n_before": 104,
+   "ar_after": 0.918,
+   "n_after": 146,
+   "ar_drop": 0.015
+  },
+  {
+   "node": "n33",
+   "t_fail": 5400.0,
+   "ar_before": 0.933,
+   "n_before": 104,
+   "ar_after": 0.918,
+   "n_after": 146,
+   "ar_drop": 0.015
+  },
+  {
+   "node": "n8",
+   "t_fail": 7500.0,
+   "ar_before": 0.941,
+   "n_before": 136,
+   "ar_after": 0.853,
+   "n_after": 184,
+   "ar_drop": 0.088
+  },
+  {
+   "node": "n37",
+   "t_fail": 9000.0,
+   "ar_before": 0.893,
+   "n_before": 168,
+   "ar_after": 0.725,
+   "n_after": 182,
+   "ar_drop": 0.168
+  },
+  {
+   "node": "n39",
+   "t_fail": 9000.0,
+   "ar_before": 0.893,
+   "n_before": 168,
+   "ar_after": 0.725,
+   "n_after": 182,
+   "ar_drop": 0.168
+  },
+  {
+   "node": "n40",
+   "t_fail": 9000.0,
+   "ar_before": 0.893,
+   "n_before": 168,
+   "ar_after": 0.725,
+   "n_after": 182,
+   "ar_drop": 0.168
+  },
+  {
+   "node": "n41",
+   "t_fail": 9000.0,
+   "ar_before": 0.893,
+   "n_before": 168,
+   "ar_after": 0.725,
+   "n_after": 182,
+   "ar_drop": 0.168
+  },
+  {
+   "node": "n42",
+   "t_fail": 9000.0,
+   "ar_before": 0.893,
+   "n_before": 168,
+   "ar_after": 0.725,
+   "n_after": 182,
+   "ar_drop": 0.168
+  },
+  {
+   "node": "n23",
+   "t_fail": 10200.0,
+   "ar_before": 0.81,
+   "n_before": 163,
+   "ar_after": 0.657,
+   "n_after": 70,
+   "ar_drop": 0.153
+  }
+ ],
+ "sla_violation_rate_all_placements": 0.0315,
+ "sla_by_type": {
+  "ar_session": {
+   "placements": 84,
+   "violations": 1,
+   "rate": 0.0119
+  },
+  "digital_twin": {
+   "placements": 47,
+   "violations": 0,
+   "rate": 0.0
+  },
+  "drone_control": {
+   "placements": 39,
+   "violations": 1,
+   "rate": 0.0256
+  },
+  "federated_ml": {
+   "placements": 43,
+   "violations": 0,
+   "rate": 0.0
+  },
+  "iot_aggregator": {
+   "placements": 217,
+   "violations": 0,
+   "rate": 0.0
+  },
+  "log_archive_batch": {
+   "placements": 20,
+   "violations": 0,
+   "rate": 0.0
+  },
+  "parking_occupancy": {
+   "placements": 39,
+   "violations": 0,
+   "rate": 0.0
+  },
+  "traffic_monitor": {
+   "placements": 197,
+   "violations": 0,
+   "rate": 0.0
+  },
+  "vehicle_teleop": {
+   "placements": 71,
+   "violations": 21,
+   "rate": 0.2958
+  },
+  "video_analytics": {
+   "placements": 233,
+   "violations": 0,
+   "rate": 0.0
+  },
+  "vr_training_session": {
+   "placements": 57,
+   "violations": 10,
+   "rate": 0.1754
+  }
+ },
+ "sla_violations_by_path": {
+  "llm": {
+   "placements": 148,
+   "violations": 22
+  },
+  "preempt": {
+   "placements": 15,
+   "violations": 7
+  },
+  "replan_or_migration": {
+   "placements": 164,
+   "violations": 4
+  }
+ },
+ "failure_events": [
+  {
+   "t_fail": 2700.0,
+   "zone": "z3",
+   "nodes": [
+    "n19"
+   ],
+   "zone_wide": false,
+   "window_s": 900.0,
+   "ar_before": 0.947,
+   "n_before": 133,
+   "ar_after": 0.803,
+   "n_after": 117,
+   "ar_drop": 0.144
+  },
+  {
+   "t_fail": 5400.0,
+   "zone": "z6",
+   "nodes": [
+    "n28",
+    "n29",
+    "n30",
+    "n31",
+    "n32",
+    "n33"
+   ],
+   "zone_wide": true,
+   "window_s": 900.0,
+   "ar_before": 0.984,
+   "n_before": 62,
+   "ar_after": 0.889,
+   "n_after": 90,
+   "ar_drop": 0.095
+  },
+  {
+   "t_fail": 7500.0,
+   "zone": "z1",
+   "nodes": [
+    "n8"
+   ],
+   "zone_wide": false,
+   "window_s": 900.0,
+   "ar_before": 0.962,
+   "n_before": 52,
+   "ar_after": 0.869,
+   "n_after": 99,
+   "ar_drop": 0.093
+  },
+  {
+   "t_fail": 9000.0,
+   "zone": "z7",
+   "nodes": [
+    "n37",
+    "n39",
+    "n40",
+    "n41",
+    "n42"
+   ],
+   "zone_wide": true,
+   "window_s": 900.0,
+   "ar_before": 0.893,
+   "n_before": 84,
+   "ar_after": 0.795,
+   "n_after": 88,
+   "ar_drop": 0.098
+  },
+  {
+   "t_fail": 10200.0,
+   "zone": "z4",
+   "nodes": [
+    "n23"
+   ],
+   "zone_wide": false,
+   "window_s": 900.0,
+   "ar_before": 0.782,
+   "n_before": 78,
+   "ar_after": 0.657,
+   "n_after": 70,
+   "ar_drop": 0.125
+  }
+ ],
+ "hotspot_moves": [
+  {
+   "t": 8400.0,
+   "zone": "z6",
+   "ar_before": 0.879,
+   "ar_after": 0.902,
+   "n_before": 66,
+   "n_after": 51,
+   "ar_change": 0.023
+  },
+  {
+   "t": 9600.0,
+   "zone": "z7",
+   "ar_before": 0.803,
+   "ar_after": 0.717,
+   "n_before": 66,
+   "n_after": 46,
+   "ar_change": -0.086
+  }
+ ],
+ "first_window_acceptance_by_type": {
+  "ar_session": {
+   "t_first": 93.4,
+   "n": 26,
+   "acceptance": 1.0
+  },
+  "digital_twin": {
+   "t_first": 3697.5,
+   "n": 16,
+   "acceptance": 1.0
+  },
+  "drone_control": {
+   "t_first": 3728.9,
+   "n": 4,
+   "acceptance": 1.0
+  },
+  "federated_ml": {
+   "t_first": 3616.7,
+   "n": 12,
+   "acceptance": 0.75
+  },
+  "iot_aggregator": {
+   "t_first": 26.5,
+   "n": 43,
+   "acceptance": 1.0
+  },
+  "log_archive_batch": {
+   "t_first": 3907.7,
+   "n": 4,
+   "acceptance": 1.0
+  },
+  "parking_occupancy": {
+   "t_first": 3769.6,
+   "n": 8,
+   "acceptance": 1.0
+  },
+  "traffic_monitor": {
+   "t_first": 41.0,
+   "n": 39,
+   "acceptance": 1.0
+  },
+  "vehicle_teleop": {
+   "t_first": 4094.7,
+   "n": 11,
+   "acceptance": 1.0
+  },
+  "video_analytics": {
+   "t_first": 4.5,
+   "n": 44,
+   "acceptance": 1.0
+  },
+  "vr_training_session": {
+   "t_first": 3702.8,
+   "n": 13,
+   "acceptance": 1.0
+  }
+ },
+ "states": {
+  "COMPLETED": 846,
+  "DISPLACED": 37,
+  "REJECTED": 117
+ },
+ "invariants": {
+  "terminal": true,
+  "closed": true,
+  "no_breach": true
+ },
+ "model": "C:\\Users\\IIITK\\Documents\\John-Sree\\Edge-Orch\\local_llm\\Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+ "workload_set": "stress",
+ "rtt_in_prompt": true,
+ "digest_rtt_aware": true,
+ "stage": "eval",
+ "system": "no_memory",
+ "seed": 9,
+ "workload": "stress",
+ "memory": "none",
+ "graph_weights": null,
+ "n_requests": 1000,
+ "wall_s": 319.4,
+ "memory_precision_first": null,
+ "memory_precision_all": null,
+ "memory_hit_rate": null,
+ "wasted_memory_attempts_per_100req": null,
+ "memory_precision_by_type": {},
+ "llm_reach_per_100req": 52.1,
+ "llm_asks_per_100req": 44.4,
+ "llm_prompt_tokens_per_100req": 37694.4,
+ "fresh_llm_calls": 422,
+ "fresh_llm_tokens": 585045,
+ "graph_lookup_ms_mean": null,
+ "graph_size": null,
+ "decision_trace": {},
+ "paths": {
+  "esc_llm_degraded": 11,
+  "esc_llm_unresolved": 154,
+  "esc_llm": 246,
+  "esc_preempt_local": 87,
+  "esc_preempt": 23,
+  "esc_episodic": 0,
+  "esc_procedural": 0
+ },
+ "counters": {
+  "cache_hits": 1201,
+  "escalations": 521,
+  "reached_llm_block": 521,
+  "esc_llm_degraded": 11,
+  "esc_llm_unresolved": 154,
+  "llm_asks": 444,
+  "llm_asks_goa_decide": 356,
+  "llm_prompt_chars": 1507775,
+  "fresh_llm_calls": 422,
+  "esc_llm": 246,
+  "cross_zone": 164,
+  "llm_asks_preempt": 85,
+  "preemptions": 110,
+  "esc_preempt_local": 87,
+  "replans": 201,
+  "surge_policies": 14,
+  "llm_asks_rule_author": 3,
+  "rules_authored": 3,
+  "esc_preempt": 23,
+  "esc_episodic": 0,
+  "esc_procedural": 0,
+  "mem_first_attempts": 0,
+  "mem_attempts": 0
+ }
+}

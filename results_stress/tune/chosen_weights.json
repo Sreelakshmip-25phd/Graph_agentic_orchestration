@@ -1,0 +1,36 @@
+{
+ "chosen": "history",
+ "weights": {
+  "w_hist": 1.0,
+  "w_cap": 0.2,
+  "w_rule": 0.2,
+  "w_rtt": 0.1,
+  "w_fail": 0.3
+ },
+ "criterion": "within 0.005 of the highest mean acceptance on dev seeds: lowest SLA-violation rate, then fewer LLM reaches",
+ "dev_seeds": [
+  100,
+  101,
+  102,
+  103,
+  104
+ ],
+ "per_setting": {
+  "history": {
+   "mean_acceptance": 0.8764,
+   "mean_llm_reach_per_100req": 33.02,
+   "mean_sla_violation_rate": 0.0246
+  },
+  "balanced": {
+   "mean_acceptance": 0.8752,
+   "mean_llm_reach_per_100req": 32.78,
+   "mean_sla_violation_rate": 0.0252
+  },
+  "risk": {
+   "mean_acceptance": 0.8744,
+   "mean_llm_reach_per_100req": 32.9,
+   "mean_sla_violation_rate": 0.0268
+  }
+ },
+ "model": "C:\\Users\\IIITK\\Documents\\John-Sree\\Edge-Orch\\local_llm\\Qwen2.5-7B-Instruct-Q4_K_M.gguf"
+}

@@ -1,0 +1,59 @@
+comparison,group,metric,n_pairs,mean_diff,ci95,p_wilcoxon,p_holm,significant,favours
+graph_memory - flat_memory,A. Task outcome,Acceptance (overall),10,-0.0007,0.0031,0.668,1.0,False,
+graph_memory - flat_memory,A. Task outcome,"Acceptance, phase A",10,-0.0001,0.0025,0.9219,1.0,False,
+graph_memory - flat_memory,A. Task outcome,"Acceptance, phase B",10,0.004,0.0067,0.1562,1.0,False,
+graph_memory - flat_memory,A. Task outcome,"Acceptance, phase C",10,-0.0048,0.0059,0.1016,1.0,False,
+graph_memory - flat_memory,A. Task outcome,SLA-violation rate,10,-0.0002,0.0019,0.8652,1.0,False,
+graph_memory - flat_memory,A. Task outcome,Replan success rate,10,0.0038,0.0161,0.7344,1.0,False,
+graph_memory - flat_memory,A. Task outcome,Displaced services,10,0.0,3.7703,0.7617,1.0,False,
+graph_memory - flat_memory,B. How memory helped,Memory precision (first try),10,0.2905,0.0628,0.002,0.043,True,graph_memory
+graph_memory - flat_memory,B. How memory helped,Memory hit rate,10,-0.009,0.0191,0.375,1.0,False,
+graph_memory - flat_memory,B. How memory helped,Preemption regret,10,-0.0283,0.0282,0.1055,1.0,False,
+graph_memory - flat_memory,C. Memory cost,LLM reach / 100 req,10,0.61,0.7818,0.1309,1.0,False,
+graph_memory - flat_memory,C. Memory cost,LLM consultations / 100 req,10,0.78,1.14,0.1602,1.0,False,
+graph_memory - flat_memory,C. Memory cost,LLM prompt tokens / 100 req,10,2475.09,825.9097,0.002,0.043,True,flat_memory
+graph_memory - flat_memory,C. Memory cost,Decision latency mean (ms),10,8.073,3.4908,0.0039,0.0703,False,
+graph_memory - flat_memory,C. Memory cost,Decision latency p95 (ms),10,47.268,14.4342,0.002,0.043,True,flat_memory
+graph_memory - flat_memory,A. Task outcome,"SLA-violation rate, incl. replans",10,-0.0024,0.0029,0.1602,1.0,False,
+graph_memory - flat_memory,A. Task outcome,"SLA-violation rate, tight new types",10,-0.0143,0.0166,0.1309,1.0,False,
+graph_memory - flat_memory,B. How memory helped,Wasted memory attempts / 100 req,10,-6.2,1.4792,0.002,0.043,True,graph_memory
+graph_memory - flat_memory,B. How memory helped,Acceptance drop after failures (mean),10,0.0003,0.0073,1.0,1.0,False,
+graph_memory - flat_memory,B. How memory helped,Acceptance drop after zone-wide failures,10,-0.0066,0.0175,0.375,1.0,False,
+graph_memory - flat_memory,B. How memory helped,Acceptance change after hotspot moves,10,0.0092,0.0231,0.375,1.0,False,
+graph_memory - flat_memory,B. How memory helped,"Memory precision, similar new types",10,0.1654,0.0986,0.0039,0.0703,False,
+graph_memory - no_memory,A. Task outcome,Acceptance (overall),10,0.0013,0.0029,0.1758,1.0,False,
+graph_memory - no_memory,A. Task outcome,"Acceptance, phase A",10,0.002,0.0022,0.125,1.0,False,
+graph_memory - no_memory,A. Task outcome,"Acceptance, phase B",10,0.0012,0.0033,0.4375,1.0,False,
+graph_memory - no_memory,A. Task outcome,"Acceptance, phase C",10,0.0004,0.0094,0.6797,1.0,False,
+graph_memory - no_memory,A. Task outcome,SLA-violation rate,10,-0.0063,0.0036,0.0039,0.0508,False,
+graph_memory - no_memory,A. Task outcome,Replan success rate,10,-0.0071,0.0184,0.5703,1.0,False,
+graph_memory - no_memory,A. Task outcome,Displaced services,10,2.7,4.1445,0.1855,1.0,False,
+graph_memory - no_memory,B. How memory helped,Preemption regret,10,0.0004,0.0297,0.9219,1.0,False,
+graph_memory - no_memory,C. Memory cost,LLM reach / 100 req,10,-20.33,0.7952,0.002,0.0352,True,graph_memory
+graph_memory - no_memory,C. Memory cost,LLM consultations / 100 req,10,-20.17,0.88,0.002,0.0352,True,graph_memory
+graph_memory - no_memory,C. Memory cost,LLM prompt tokens / 100 req,10,-18518.84,757.6847,0.002,0.0352,True,graph_memory
+graph_memory - no_memory,C. Memory cost,Decision latency mean (ms),10,-82.599,8.3295,0.002,0.0352,True,graph_memory
+graph_memory - no_memory,C. Memory cost,Decision latency p95 (ms),10,-68.15,18.7183,0.002,0.0352,True,graph_memory
+graph_memory - no_memory,A. Task outcome,"SLA-violation rate, incl. replans",10,-0.0099,0.004,0.0039,0.0508,False,
+graph_memory - no_memory,A. Task outcome,"SLA-violation rate, tight new types",10,-0.0541,0.0311,0.0059,0.0645,False,
+graph_memory - no_memory,B. How memory helped,Acceptance drop after failures (mean),10,-0.0022,0.007,0.6953,1.0,False,
+graph_memory - no_memory,B. How memory helped,Acceptance drop after zone-wide failures,10,-0.0089,0.0222,0.375,1.0,False,
+graph_memory - no_memory,B. How memory helped,Acceptance change after hotspot moves,10,-0.0028,0.0252,0.8457,1.0,False,
+flat_memory - no_memory,A. Task outcome,Acceptance (overall),10,0.002,0.0031,0.1973,1.0,False,
+flat_memory - no_memory,A. Task outcome,"Acceptance, phase A",10,0.0021,0.0018,0.0625,0.5625,False,
+flat_memory - no_memory,A. Task outcome,"Acceptance, phase B",10,-0.0028,0.0057,0.416,1.0,False,
+flat_memory - no_memory,A. Task outcome,"Acceptance, phase C",10,0.0052,0.0072,0.1562,1.0,False,
+flat_memory - no_memory,A. Task outcome,SLA-violation rate,10,-0.0061,0.0027,0.002,0.0352,True,flat_memory
+flat_memory - no_memory,A. Task outcome,Replan success rate,10,-0.0109,0.0169,0.1543,1.0,False,
+flat_memory - no_memory,A. Task outcome,Displaced services,10,2.7,3.5376,0.1113,0.8906,False,
+flat_memory - no_memory,B. How memory helped,Preemption regret,10,0.0287,0.0278,0.0488,0.4883,False,
+flat_memory - no_memory,C. Memory cost,LLM reach / 100 req,10,-20.94,1.0207,0.002,0.0352,True,flat_memory
+flat_memory - no_memory,C. Memory cost,LLM consultations / 100 req,10,-20.95,1.084,0.002,0.0352,True,flat_memory
+flat_memory - no_memory,C. Memory cost,LLM prompt tokens / 100 req,10,-20993.93,885.7084,0.002,0.0352,True,flat_memory
+flat_memory - no_memory,C. Memory cost,Decision latency mean (ms),10,-90.672,7.7344,0.002,0.0352,True,flat_memory
+flat_memory - no_memory,C. Memory cost,Decision latency p95 (ms),10,-115.418,20.9785,0.002,0.0352,True,flat_memory
+flat_memory - no_memory,A. Task outcome,"SLA-violation rate, incl. replans",10,-0.0075,0.0032,0.0039,0.0469,True,flat_memory
+flat_memory - no_memory,A. Task outcome,"SLA-violation rate, tight new types",10,-0.0398,0.0233,0.0098,0.1074,False,
+flat_memory - no_memory,B. How memory helped,Acceptance drop after failures (mean),10,-0.0025,0.0085,0.625,1.0,False,
+flat_memory - no_memory,B. How memory helped,Acceptance drop after zone-wide failures,10,-0.0023,0.014,0.8457,1.0,False,
+flat_memory - no_memory,B. How memory helped,Acceptance change after hotspot moves,10,-0.0121,0.0277,0.625,1.0,False,

@@ -1,0 +1,29 @@
+{
+ "model": [
+  "C:\\Users\\IIITK\\Documents\\John-Sree\\Edge-Orch\\local_llm\\Qwen2.5-7B-Instruct-Q4_K_M.gguf"
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "gates": {
+  "S1_graph_fewer_sla_violations_than_flat": false,
+  "S2_graph_acceptance_not_worse_than_flat": true,
+  "S3_graph_acceptance_higher": false,
+  "S4_graph_fewer_wasted_attempts": true,
+  "S5_graph_smaller_drop_after_failures": false,
+  "S6_graph_more_precise_on_similar_new_types": false,
+  "S7_memory_reduces_llm_reach": true,
+  "S8_graph_prompt_overhead_at_most_25pct": true
+ },
+ "scipy": "1.15.3",
+ "definitions": "see STUDY_STRESS.md"
+}
