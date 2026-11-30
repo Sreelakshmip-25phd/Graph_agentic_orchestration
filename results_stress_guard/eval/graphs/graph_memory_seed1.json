@@ -1,0 +1,3411 @@
+{
+"nodes": [
+{
+"id": "zone:z0",
+"kind": "zone",
+"failures": []
+},
+{
+"id": "zone:z1",
+"kind": "zone",
+"failures": [
+7500.0
+]
+},
+{
+"id": "zone:z2",
+"kind": "zone",
+"failures": []
+},
+{
+"id": "zone:z3",
+"kind": "zone",
+"failures": [
+2700.0
+]
+},
+{
+"id": "zone:z4",
+"kind": "zone",
+"failures": [
+10200.0
+]
+},
+{
+"id": "zone:z5",
+"kind": "zone",
+"failures": []
+},
+{
+"id": "zone:z6",
+"kind": "zone",
+"failures": [
+5400.0,
+5400.0,
+5400.0,
+5400.0,
+5400.0,
+5400.0
+]
+},
+{
+"id": "zone:z7",
+"kind": "zone",
+"failures": [
+9000.0,
+9000.0,
+9000.0,
+9000.0,
+9000.0
+]
+},
+{
+"id": "zone:z8",
+"kind": "zone",
+"failures": []
+},
+{
+"id": "zone:z9",
+"kind": "zone",
+"failures": []
+},
+{
+"id": "type:traffic_monitor",
+"kind": "type"
+},
+{
+"id": "type:video_analytics",
+"kind": "type"
+},
+{
+"id": "type:iot_aggregator",
+"kind": "type"
+},
+{
+"id": "type:ar_session",
+"kind": "type"
+},
+{
+"id": "type:federated_ml",
+"kind": "type"
+},
+{
+"id": "type:digital_twin",
+"kind": "type"
+},
+{
+"id": "type:drone_control",
+"kind": "type"
+},
+{
+"id": "type:vehicle_teleop",
+"kind": "type"
+},
+{
+"id": "type:vr_training_session",
+"kind": "type"
+},
+{
+"id": "type:parking_occupancy",
+"kind": "type"
+},
+{
+"id": "type:log_archive_batch",
+"kind": "type"
+},
+{
+"id": "ctx:video_analytics:z1",
+"kind": "ctx"
+},
+{
+"id": "ctx:video_analytics:z6",
+"kind": "ctx"
+},
+{
+"id": "ctx:video_analytics:z9",
+"kind": "ctx"
+},
+{
+"id": "ctx:iot_aggregator:z6",
+"kind": "ctx"
+},
+{
+"id": "ctx:traffic_monitor:z6",
+"kind": "ctx"
+},
+{
+"id": "ctx:ar_session:z1",
+"kind": "ctx"
+},
+{
+"id": "ctx:traffic_monitor:z1",
+"kind": "ctx"
+},
+{
+"id": "ctx:ar_session:z6",
+"kind": "ctx"
+},
+{
+"id": "rule:traffic_monitor",
+"kind": "rule",
+"t": 2640.0
+},
+{
+"id": "ctx:video_analytics:z3",
+"kind": "ctx"
+},
+{
+"id": "ctx:ar_session:z3",
+"kind": "ctx"
+},
+{
+"id": "ctx:iot_aggregator:z3",
+"kind": "ctx"
+},
+{
+"id": "ctx:iot_aggregator:z1",
+"kind": "ctx"
+},
+{
+"id": "ctx:video_analytics:z0",
+"kind": "ctx"
+},
+{
+"id": "ctx:iot_aggregator:z2",
+"kind": "ctx"
+},
+{
+"id": "ctx:traffic_monitor:z2",
+"kind": "ctx"
+},
+{
+"id": "ctx:iot_aggregator:z5",
+"kind": "ctx"
+},
+{
+"id": "ctx:traffic_monitor:z0",
+"kind": "ctx"
+},
+{
+"id": "ctx:traffic_monitor:z7",
+"kind": "ctx"
+},
+{
+"id": "ctx:iot_aggregator:z7",
+"kind": "ctx"
+},
+{
+"id": "ctx:ar_session:z8",
+"kind": "ctx"
+},
+{
+"id": "ctx:ar_session:z9",
+"kind": "ctx"
+},
+{
+"id": "ctx:traffic_monitor:z8",
+"kind": "ctx"
+},
+{
+"id": "ctx:iot_aggregator:z4",
+"kind": "ctx"
+},
+{
+"id": "ctx:video_analytics:z7",
+"kind": "ctx"
+},
+{
+"id": "ctx:vehicle_teleop:z7",
+"kind": "ctx"
+},
+{
+"id": "ctx:video_analytics:z8",
+"kind": "ctx"
+},
+{
+"id": "ctx:vehicle_teleop:z9",
+"kind": "ctx"
+},
+{
+"id": "ctx:digital_twin:z6",
+"kind": "ctx"
+},
+{
+"id": "ctx:federated_ml:z0",
+"kind": "ctx"
+},
+{
+"id": "ctx:digital_twin:z8",
+"kind": "ctx"
+},
+{
+"id": "ctx:vr_training_session:z2",
+"kind": "ctx"
+},
+{
+"id": "ctx:digital_twin:z0",
+"kind": "ctx"
+},
+{
+"id": "ctx:vr_training_session:z1",
+"kind": "ctx"
+},
+{
+"id": "ctx:federated_ml:z8",
+"kind": "ctx"
+},
+{
+"id": "ctx:vr_training_session:z8",
+"kind": "ctx"
+},
+{
+"id": "ctx:federated_ml:z6",
+"kind": "ctx"
+},
+{
+"id": "ctx:parking_occupancy:z6",
+"kind": "ctx"
+},
+{
+"id": "ctx:ar_session:z5",
+"kind": "ctx"
+},
+{
+"id": "ctx:drone_control:z8",
+"kind": "ctx"
+},
+{
+"id": "ctx:digital_twin:z1",
+"kind": "ctx"
+},
+{
+"id": "ctx:iot_aggregator:z8",
+"kind": "ctx"
+},
+{
+"id": "ctx:vr_training_session:z6",
+"kind": "ctx"
+},
+{
+"id": "ctx:vehicle_teleop:z6",
+"kind": "ctx"
+},
+{
+"id": "ctx:federated_ml:z1",
+"kind": "ctx"
+},
+{
+"id": "ctx:federated_ml:z5",
+"kind": "ctx"
+},
+{
+"id": "ctx:ar_session:z4",
+"kind": "ctx"
+},
+{
+"id": "ctx:ar_session:z0",
+"kind": "ctx"
+},
+{
+"id": "ctx:parking_occupancy:z3",
+"kind": "ctx"
+},
+{
+"id": "ctx:vr_training_session:z0",
+"kind": "ctx"
+},
+{
+"id": "ctx:drone_control:z1",
+"kind": "ctx"
+},
+{
+"id": "ctx:federated_ml:z9",
+"kind": "ctx"
+},
+{
+"id": "ctx:federated_ml:z3",
+"kind": "ctx"
+},
+{
+"id": "ctx:video_analytics:z2",
+"kind": "ctx"
+},
+{
+"id": "ctx:drone_control:z3",
+"kind": "ctx"
+},
+{
+"id": "ctx:federated_ml:z7",
+"kind": "ctx"
+},
+{
+"id": "ctx:vr_training_session:z4",
+"kind": "ctx"
+},
+{
+"id": "ctx:vehicle_teleop:z4",
+"kind": "ctx"
+},
+{
+"id": "ctx:vr_training_session:z7",
+"kind": "ctx"
+},
+{
+"id": "ctx:drone_control:z7",
+"kind": "ctx"
+},
+{
+"id": "ctx:video_analytics:z4",
+"kind": "ctx"
+},
+{
+"id": "ctx:vr_training_session:z5",
+"kind": "ctx"
+},
+{
+"id": "ctx:drone_control:z6",
+"kind": "ctx"
+},
+{
+"id": "ctx:vehicle_teleop:z1",
+"kind": "ctx"
+},
+{
+"id": "ctx:vehicle_teleop:z3",
+"kind": "ctx"
+},
+{
+"id": "ctx:log_archive_batch:z1",
+"kind": "ctx"
+},
+{
+"id": "ctx:vr_training_session:z3",
+"kind": "ctx"
+},
+{
+"id": "ctx:vr_training_session:z9",
+"kind": "ctx"
+},
+{
+"id": "ctx:digital_twin:z9",
+"kind": "ctx"
+},
+{
+"id": "ctx:parking_occupancy:z1",
+"kind": "ctx"
+},
+{
+"id": "ctx:traffic_monitor:z3",
+"kind": "ctx"
+},
+{
+"id": "ctx:vehicle_teleop:z5",
+"kind": "ctx"
+},
+{
+"id": "ctx:traffic_monitor:z4",
+"kind": "ctx"
+},
+{
+"id": "ctx:parking_occupancy:z2",
+"kind": "ctx"
+},
+{
+"id": "ctx:parking_occupancy:z4",
+"kind": "ctx"
+},
+{
+"id": "ctx:vehicle_teleop:z8",
+"kind": "ctx"
+},
+{
+"id": "ctx:traffic_monitor:z5",
+"kind": "ctx"
+},
+{
+"id": "ctx:vehicle_teleop:z2",
+"kind": "ctx"
+},
+{
+"id": "ctx:parking_occupancy:z8",
+"kind": "ctx"
+},
+{
+"id": "ctx:drone_control:z2",
+"kind": "ctx"
+},
+{
+"id": "ctx:digital_twin:z5",
+"kind": "ctx"
+},
+{
+"id": "ctx:ar_session:z7",
+"kind": "ctx"
+},
+{
+"id": "ctx:iot_aggregator:z9",
+"kind": "ctx"
+},
+{
+"id": "ctx:drone_control:z5",
+"kind": "ctx"
+},
+{
+"id": "ctx:video_analytics:z5",
+"kind": "ctx"
+},
+{
+"id": "ctx:parking_occupancy:z7",
+"kind": "ctx"
+},
+{
+"id": "ctx:drone_control:z4",
+"kind": "ctx"
+},
+{
+"id": "ctx:iot_aggregator:z0",
+"kind": "ctx"
+},
+{
+"id": "ctx:parking_occupancy:z0",
+"kind": "ctx"
+},
+{
+"id": "ctx:traffic_monitor:z9",
+"kind": "ctx"
+},
+{
+"id": "ctx:log_archive_batch:z4",
+"kind": "ctx"
+},
+{
+"id": "ctx:log_archive_batch:z2",
+"kind": "ctx"
+},
+{
+"id": "ctx:log_archive_batch:z7",
+"kind": "ctx"
+}
+],
+"edges": [
+{
+"src": "zone:z0",
+"dst": "zone:z1",
+"rel": "NEAR",
+"rtt_ms": 10.0
+},
+{
+"src": "zone:z0",
+"dst": "zone:z2",
+"rel": "NEAR",
+"rtt_ms": 6.9
+},
+{
+"src": "zone:z0",
+"dst": "zone:z3",
+"rel": "NEAR",
+"rtt_ms": 9.1
+},
+{
+"src": "zone:z0",
+"dst": "zone:z4",
+"rel": "NEAR",
+"rtt_ms": 46.7
+},
+{
+"src": "zone:z0",
+"dst": "zone:z5",
+"rel": "NEAR",
+"rtt_ms": 49.5
+},
+{
+"src": "zone:z0",
+"dst": "zone:z6",
+"rel": "NEAR",
+"rtt_ms": 31.5
+},
+{
+"src": "zone:z0",
+"dst": "zone:z7",
+"rel": "NEAR",
+"rtt_ms": 36.3
+},
+{
+"src": "zone:z0",
+"dst": "zone:z8",
+"rel": "NEAR",
+"rtt_ms": 48.4
+},
+{
+"src": "zone:z0",
+"dst": "zone:z9",
+"rel": "NEAR",
+"rtt_ms": 43.5
+},
+{
+"src": "zone:z1",
+"dst": "zone:z0",
+"rel": "NEAR",
+"rtt_ms": 10.0
+},
+{
+"src": "zone:z1",
+"dst": "zone:z2",
+"rel": "NEAR",
+"rtt_ms": 6.4
+},
+{
+"src": "zone:z1",
+"dst": "zone:z3",
+"rel": "NEAR",
+"rtt_ms": 6.9
+},
+{
+"src": "zone:z1",
+"dst": "zone:z4",
+"rel": "NEAR",
+"rtt_ms": 34.6
+},
+{
+"src": "zone:z1",
+"dst": "zone:z5",
+"rel": "NEAR",
+"rtt_ms": 33.3
+},
+{
+"src": "zone:z1",
+"dst": "zone:z6",
+"rel": "NEAR",
+"rtt_ms": 33.1
+},
+{
+"src": "zone:z1",
+"dst": "zone:z7",
+"rel": "NEAR",
+"rtt_ms": 49.5
+},
+{
+"src": "zone:z1",
+"dst": "zone:z8",
+"rel": "NEAR",
+"rtt_ms": 38.5
+},
+{
+"src": "zone:z1",
+"dst": "zone:z9",
+"rel": "NEAR",
+"rtt_ms": 31.3
+},
+{
+"src": "zone:z2",
+"dst": "zone:z0",
+"rel": "NEAR",
+"rtt_ms": 6.9
+},
+{
+"src": "zone:z2",
+"dst": "zone:z1",
+"rel": "NEAR",
+"rtt_ms": 6.4
+},
+{
+"src": "zone:z2",
+"dst": "zone:z3",
+"rel": "NEAR",
+"rtt_ms": 7.5
+},
+{
+"src": "zone:z2",
+"dst": "zone:z4",
+"rel": "NEAR",
+"rtt_ms": 35.8
+},
+{
+"src": "zone:z2",
+"dst": "zone:z5",
+"rel": "NEAR",
+"rtt_ms": 34.2
+},
+{
+"src": "zone:z2",
+"dst": "zone:z6",
+"rel": "NEAR",
+"rtt_ms": 34.1
+},
+{
+"src": "zone:z2",
+"dst": "zone:z7",
+"rel": "NEAR",
+"rtt_ms": 41.6
+},
+{
+"src": "zone:z2",
+"dst": "zone:z8",
+"rel": "NEAR",
+"rtt_ms": 41.8
+},
+{
+"src": "zone:z2",
+"dst": "zone:z9",
+"rel": "NEAR",
+"rtt_ms": 47.8
+},
+{
+"src": "zone:z3",
+"dst": "zone:z0",
+"rel": "NEAR",
+"rtt_ms": 9.1
+},
+{
+"src": "zone:z3",
+"dst": "zone:z1",
+"rel": "NEAR",
+"rtt_ms": 6.9
+},
+{
+"src": "zone:z3",
+"dst": "zone:z2",
+"rel": "NEAR",
+"rtt_ms": 7.5
+},
+{
+"src": "zone:z3",
+"dst": "zone:z4",
+"rel": "NEAR",
+"rtt_ms": 32.2
+},
+{
+"src": "zone:z3",
+"dst": "zone:z5",
+"rel": "NEAR",
+"rtt_ms": 39.9
+},
+{
+"src": "zone:z3",
+"dst": "zone:z6",
+"rel": "NEAR",
+"rtt_ms": 35.8
+},
+{
+"src": "zone:z3",
+"dst": "zone:z7",
+"rel": "NEAR",
+"rtt_ms": 39.7
+},
+{
+"src": "zone:z3",
+"dst": "zone:z8",
+"rel": "NEAR",
+"rtt_ms": 49.0
+},
+{
+"src": "zone:z3",
+"dst": "zone:z9",
+"rel": "NEAR",
+"rtt_ms": 48.5
+},
+{
+"src": "zone:z4",
+"dst": "zone:z0",
+"rel": "NEAR",
+"rtt_ms": 46.7
+},
+{
+"src": "zone:z4",
+"dst": "zone:z1",
+"rel": "NEAR",
+"rtt_ms": 34.6
+},
+{
+"src": "zone:z4",
+"dst": "zone:z2",
+"rel": "NEAR",
+"rtt_ms": 35.8
+},
+{
+"src": "zone:z4",
+"dst": "zone:z3",
+"rel": "NEAR",
+"rtt_ms": 32.2
+},
+{
+"src": "zone:z4",
+"dst": "zone:z5",
+"rel": "NEAR",
+"rtt_ms": 17.6
+},
+{
+"src": "zone:z4",
+"dst": "zone:z6",
+"rel": "NEAR",
+"rtt_ms": 17.8
+},
+{
+"src": "zone:z4",
+"dst": "zone:z7",
+"rel": "NEAR",
+"rtt_ms": 65.6
+},
+{
+"src": "zone:z4",
+"dst": "zone:z8",
+"rel": "NEAR",
+"rtt_ms": 70.4
+},
+{
+"src": "zone:z4",
+"dst": "zone:z9",
+"rel": "NEAR",
+"rtt_ms": 76.1
+},
+{
+"src": "zone:z5",
+"dst": "zone:z0",
+"rel": "NEAR",
+"rtt_ms": 49.5
+},
+{
+"src": "zone:z5",
+"dst": "zone:z1",
+"rel": "NEAR",
+"rtt_ms": 33.3
+},
+{
+"src": "zone:z5",
+"dst": "zone:z2",
+"rel": "NEAR",
+"rtt_ms": 34.2
+},
+{
+"src": "zone:z5",
+"dst": "zone:z3",
+"rel": "NEAR",
+"rtt_ms": 39.9
+},
+{
+"src": "zone:z5",
+"dst": "zone:z4",
+"rel": "NEAR",
+"rtt_ms": 17.6
+},
+{
+"src": "zone:z5",
+"dst": "zone:z6",
+"rel": "NEAR",
+"rtt_ms": 17.7
+},
+{
+"src": "zone:z5",
+"dst": "zone:z7",
+"rel": "NEAR",
+"rtt_ms": 71.5
+},
+{
+"src": "zone:z5",
+"dst": "zone:z8",
+"rel": "NEAR",
+"rtt_ms": 77.0
+},
+{
+"src": "zone:z5",
+"dst": "zone:z9",
+"rel": "NEAR",
+"rtt_ms": 77.0
+},
+{
+"src": "zone:z6",
+"dst": "zone:z0",
+"rel": "NEAR",
+"rtt_ms": 31.5
+},
+{
+"src": "zone:z6",
+"dst": "zone:z1",
+"rel": "NEAR",
+"rtt_ms": 33.1
+},
+{
+"src": "zone:z6",
+"dst": "zone:z2",
+"rel": "NEAR",
+"rtt_ms": 34.1
+},
+{
+"src": "zone:z6",
+"dst": "zone:z3",
+"rel": "NEAR",
+"rtt_ms": 35.8
+},
+{
+"src": "zone:z6",
+"dst": "zone:z4",
+"rel": "NEAR",
+"rtt_ms": 17.8
+},
+{
+"src": "zone:z6",
+"dst": "zone:z5",
+"rel": "NEAR",
+"rtt_ms": 17.7
+},
+{
+"src": "zone:z6",
+"dst": "zone:z7",
+"rel": "NEAR",
+"rtt_ms": 67.4
+},
+{
+"src": "zone:z6",
+"dst": "zone:z8",
+"rel": "NEAR",
+"rtt_ms": 69.1
+},
+{
+"src": "zone:z6",
+"dst": "zone:z9",
+"rel": "NEAR",
+"rtt_ms": 66.0
+},
+{
+"src": "zone:z7",
+"dst": "zone:z0",
+"rel": "NEAR",
+"rtt_ms": 36.3
+},
+{
+"src": "zone:z7",
+"dst": "zone:z1",
+"rel": "NEAR",
+"rtt_ms": 49.5
+},
+{
+"src": "zone:z7",
+"dst": "zone:z2",
+"rel": "NEAR",
+"rtt_ms": 41.6
+},
+{
+"src": "zone:z7",
+"dst": "zone:z3",
+"rel": "NEAR",
+"rtt_ms": 39.7
+},
+{
+"src": "zone:z7",
+"dst": "zone:z4",
+"rel": "NEAR",
+"rtt_ms": 65.6
+},
+{
+"src": "zone:z7",
+"dst": "zone:z5",
+"rel": "NEAR",
+"rtt_ms": 71.5
+},
+{
+"src": "zone:z7",
+"dst": "zone:z6",
+"rel": "NEAR",
+"rtt_ms": 67.4
+},
+{
+"src": "zone:z7",
+"dst": "zone:z8",
+"rel": "NEAR",
+"rtt_ms": 18.1
+},
+{
+"src": "zone:z7",
+"dst": "zone:z9",
+"rel": "NEAR",
+"rtt_ms": 14.9
+},
+{
+"src": "zone:z8",
+"dst": "zone:z0",
+"rel": "NEAR",
+"rtt_ms": 48.4
+},
+{
+"src": "zone:z8",
+"dst": "zone:z1",
+"rel": "NEAR",
+"rtt_ms": 38.5
+},
+{
+"src": "zone:z8",
+"dst": "zone:z2",
+"rel": "NEAR",
+"rtt_ms": 41.8
+},
+{
+"src": "zone:z8",
+"dst": "zone:z3",
+"rel": "NEAR",
+"rtt_ms": 49.0
+},
+{
+"src": "zone:z8",
+"dst": "zone:z4",
+"rel": "NEAR",
+"rtt_ms": 70.4
+},
+{
+"src": "zone:z8",
+"dst": "zone:z5",
+"rel": "NEAR",
+"rtt_ms": 77.0
+},
+{
+"src": "zone:z8",
+"dst": "zone:z6",
+"rel": "NEAR",
+"rtt_ms": 69.1
+},
+{
+"src": "zone:z8",
+"dst": "zone:z7",
+"rel": "NEAR",
+"rtt_ms": 18.1
+},
+{
+"src": "zone:z8",
+"dst": "zone:z9",
+"rel": "NEAR",
+"rtt_ms": 15.6
+},
+{
+"src": "zone:z9",
+"dst": "zone:z0",
+"rel": "NEAR",
+"rtt_ms": 43.5
+},
+{
+"src": "zone:z9",
+"dst": "zone:z1",
+"rel": "NEAR",
+"rtt_ms": 31.3
+},
+{
+"src": "zone:z9",
+"dst": "zone:z2",
+"rel": "NEAR",
+"rtt_ms": 47.8
+},
+{
+"src": "zone:z9",
+"dst": "zone:z3",
+"rel": "NEAR",
+"rtt_ms": 48.5
+},
+{
+"src": "zone:z9",
+"dst": "zone:z4",
+"rel": "NEAR",
+"rtt_ms": 76.1
+},
+{
+"src": "zone:z9",
+"dst": "zone:z5",
+"rel": "NEAR",
+"rtt_ms": 77.0
+},
+{
+"src": "zone:z9",
+"dst": "zone:z6",
+"rel": "NEAR",
+"rtt_ms": 66.0
+},
+{
+"src": "zone:z9",
+"dst": "zone:z7",
+"rel": "NEAR",
+"rtt_ms": 14.9
+},
+{
+"src": "zone:z9",
+"dst": "zone:z8",
+"rel": "NEAR",
+"rtt_ms": 15.6
+},
+{
+"src": "type:traffic_monitor",
+"dst": "type:parking_occupancy",
+"rel": "SIMILAR_TO",
+"sim": 0.87
+},
+{
+"src": "type:traffic_monitor",
+"dst": "type:iot_aggregator",
+"rel": "SIMILAR_TO",
+"sim": 0.704
+},
+{
+"src": "type:traffic_monitor",
+"dst": "ctx:traffic_monitor:z6",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:traffic_monitor",
+"dst": "ctx:traffic_monitor:z1",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:traffic_monitor",
+"dst": "type:ar_session",
+"rel": "PREEMPTED",
+"n": 15,
+"migrated": 14,
+"displaced": 1
+},
+{
+"src": "type:traffic_monitor",
+"dst": "type:video_analytics",
+"rel": "PREEMPTED",
+"n": 22,
+"migrated": 21,
+"displaced": 1
+},
+{
+"src": "type:traffic_monitor",
+"dst": "ctx:traffic_monitor:z2",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:traffic_monitor",
+"dst": "ctx:traffic_monitor:z0",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:traffic_monitor",
+"dst": "ctx:traffic_monitor:z7",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:traffic_monitor",
+"dst": "ctx:traffic_monitor:z8",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:traffic_monitor",
+"dst": "type:vehicle_teleop",
+"rel": "PREEMPTED",
+"n": 13,
+"migrated": 11,
+"displaced": 2
+},
+{
+"src": "type:traffic_monitor",
+"dst": "type:drone_control",
+"rel": "PREEMPTED",
+"n": 7,
+"migrated": 7,
+"displaced": 0
+},
+{
+"src": "type:traffic_monitor",
+"dst": "type:vr_training_session",
+"rel": "PREEMPTED",
+"n": 3,
+"migrated": 3,
+"displaced": 0
+},
+{
+"src": "type:traffic_monitor",
+"dst": "ctx:traffic_monitor:z3",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:traffic_monitor",
+"dst": "ctx:traffic_monitor:z4",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:traffic_monitor",
+"dst": "ctx:traffic_monitor:z5",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:traffic_monitor",
+"dst": "ctx:traffic_monitor:z9",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:video_analytics",
+"dst": "type:traffic_monitor",
+"rel": "SIMILAR_TO",
+"sim": 0.614
+},
+{
+"src": "type:video_analytics",
+"dst": "type:parking_occupancy",
+"rel": "SIMILAR_TO",
+"sim": 0.611
+},
+{
+"src": "type:video_analytics",
+"dst": "ctx:video_analytics:z1",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:video_analytics",
+"dst": "ctx:video_analytics:z6",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:video_analytics",
+"dst": "ctx:video_analytics:z9",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:video_analytics",
+"dst": "ctx:video_analytics:z3",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:video_analytics",
+"dst": "ctx:video_analytics:z0",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:video_analytics",
+"dst": "ctx:video_analytics:z7",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:video_analytics",
+"dst": "ctx:video_analytics:z8",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:video_analytics",
+"dst": "ctx:video_analytics:z2",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:video_analytics",
+"dst": "type:drone_control",
+"rel": "PREEMPTED",
+"n": 11,
+"migrated": 11,
+"displaced": 0
+},
+{
+"src": "type:video_analytics",
+"dst": "ctx:video_analytics:z4",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:video_analytics",
+"dst": "ctx:video_analytics:z5",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:iot_aggregator",
+"dst": "type:digital_twin",
+"rel": "SIMILAR_TO",
+"sim": 0.711
+},
+{
+"src": "type:iot_aggregator",
+"dst": "type:traffic_monitor",
+"rel": "SIMILAR_TO",
+"sim": 0.704
+},
+{
+"src": "type:iot_aggregator",
+"dst": "ctx:iot_aggregator:z6",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:iot_aggregator",
+"dst": "type:video_analytics",
+"rel": "PREEMPTED",
+"n": 4,
+"migrated": 4,
+"displaced": 0
+},
+{
+"src": "type:iot_aggregator",
+"dst": "ctx:iot_aggregator:z3",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:iot_aggregator",
+"dst": "ctx:iot_aggregator:z1",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:iot_aggregator",
+"dst": "ctx:iot_aggregator:z2",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:iot_aggregator",
+"dst": "ctx:iot_aggregator:z5",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:iot_aggregator",
+"dst": "ctx:iot_aggregator:z7",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:iot_aggregator",
+"dst": "ctx:iot_aggregator:z4",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:iot_aggregator",
+"dst": "ctx:iot_aggregator:z8",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:iot_aggregator",
+"dst": "type:drone_control",
+"rel": "PREEMPTED",
+"n": 1,
+"migrated": 1,
+"displaced": 0
+},
+{
+"src": "type:iot_aggregator",
+"dst": "ctx:iot_aggregator:z9",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:iot_aggregator",
+"dst": "type:vehicle_teleop",
+"rel": "PREEMPTED",
+"n": 1,
+"migrated": 1,
+"displaced": 0
+},
+{
+"src": "type:iot_aggregator",
+"dst": "ctx:iot_aggregator:z0",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:ar_session",
+"dst": "type:vr_training_session",
+"rel": "SIMILAR_TO",
+"sim": 0.731
+},
+{
+"src": "type:ar_session",
+"dst": "type:drone_control",
+"rel": "SIMILAR_TO",
+"sim": 0.713
+},
+{
+"src": "type:ar_session",
+"dst": "ctx:ar_session:z1",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:ar_session",
+"dst": "ctx:ar_session:z6",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:ar_session",
+"dst": "ctx:ar_session:z3",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:ar_session",
+"dst": "ctx:ar_session:z8",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:ar_session",
+"dst": "ctx:ar_session:z9",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:ar_session",
+"dst": "ctx:ar_session:z5",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:ar_session",
+"dst": "ctx:ar_session:z4",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:ar_session",
+"dst": "ctx:ar_session:z0",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:ar_session",
+"dst": "ctx:ar_session:z7",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:federated_ml",
+"dst": "ctx:federated_ml:z0",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:federated_ml",
+"dst": "ctx:federated_ml:z8",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:federated_ml",
+"dst": "ctx:federated_ml:z6",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:federated_ml",
+"dst": "type:ar_session",
+"rel": "PREEMPTED",
+"n": 4,
+"migrated": 2,
+"displaced": 2
+},
+{
+"src": "type:federated_ml",
+"dst": "ctx:federated_ml:z1",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:federated_ml",
+"dst": "type:video_analytics",
+"rel": "PREEMPTED",
+"n": 16,
+"migrated": 6,
+"displaced": 10
+},
+{
+"src": "type:federated_ml",
+"dst": "ctx:federated_ml:z5",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:federated_ml",
+"dst": "ctx:federated_ml:z9",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:federated_ml",
+"dst": "ctx:federated_ml:z3",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:federated_ml",
+"dst": "ctx:federated_ml:z7",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:federated_ml",
+"dst": "type:drone_control",
+"rel": "PREEMPTED",
+"n": 1,
+"migrated": 0,
+"displaced": 1
+},
+{
+"src": "type:federated_ml",
+"dst": "type:vehicle_teleop",
+"rel": "PREEMPTED",
+"n": 3,
+"migrated": 1,
+"displaced": 2
+},
+{
+"src": "type:federated_ml",
+"dst": "type:vr_training_session",
+"rel": "PREEMPTED",
+"n": 5,
+"migrated": 0,
+"displaced": 5
+},
+{
+"src": "type:digital_twin",
+"dst": "type:iot_aggregator",
+"rel": "SIMILAR_TO",
+"sim": 0.711
+},
+{
+"src": "type:digital_twin",
+"dst": "type:traffic_monitor",
+"rel": "SIMILAR_TO",
+"sim": 0.682
+},
+{
+"src": "type:digital_twin",
+"dst": "ctx:digital_twin:z6",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:digital_twin",
+"dst": "ctx:digital_twin:z8",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:digital_twin",
+"dst": "ctx:digital_twin:z0",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:digital_twin",
+"dst": "type:ar_session",
+"rel": "PREEMPTED",
+"n": 3,
+"migrated": 2,
+"displaced": 1
+},
+{
+"src": "type:digital_twin",
+"dst": "ctx:digital_twin:z1",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:digital_twin",
+"dst": "type:video_analytics",
+"rel": "PREEMPTED",
+"n": 10,
+"migrated": 2,
+"displaced": 8
+},
+{
+"src": "type:digital_twin",
+"dst": "type:vr_training_session",
+"rel": "PREEMPTED",
+"n": 7,
+"migrated": 1,
+"displaced": 6
+},
+{
+"src": "type:digital_twin",
+"dst": "ctx:digital_twin:z9",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:digital_twin",
+"dst": "ctx:digital_twin:z5",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:digital_twin",
+"dst": "type:vehicle_teleop",
+"rel": "PREEMPTED",
+"n": 2,
+"migrated": 1,
+"displaced": 1
+},
+{
+"src": "type:drone_control",
+"dst": "type:ar_session",
+"rel": "SIMILAR_TO",
+"sim": 0.713
+},
+{
+"src": "type:drone_control",
+"dst": "type:vehicle_teleop",
+"rel": "SIMILAR_TO",
+"sim": 0.695
+},
+{
+"src": "type:drone_control",
+"dst": "ctx:drone_control:z8",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:drone_control",
+"dst": "ctx:drone_control:z1",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:drone_control",
+"dst": "ctx:drone_control:z3",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:drone_control",
+"dst": "ctx:drone_control:z7",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:drone_control",
+"dst": "ctx:drone_control:z6",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:drone_control",
+"dst": "ctx:drone_control:z2",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:drone_control",
+"dst": "ctx:drone_control:z5",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:drone_control",
+"dst": "ctx:drone_control:z4",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vehicle_teleop",
+"dst": "type:vr_training_session",
+"rel": "SIMILAR_TO",
+"sim": 0.715
+},
+{
+"src": "type:vehicle_teleop",
+"dst": "type:drone_control",
+"rel": "SIMILAR_TO",
+"sim": 0.695
+},
+{
+"src": "type:vehicle_teleop",
+"dst": "type:drone_control",
+"rel": "PREEMPTED",
+"n": 2,
+"migrated": 2,
+"displaced": 0
+},
+{
+"src": "type:vehicle_teleop",
+"dst": "ctx:vehicle_teleop:z7",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vehicle_teleop",
+"dst": "ctx:vehicle_teleop:z9",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vehicle_teleop",
+"dst": "ctx:vehicle_teleop:z6",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vehicle_teleop",
+"dst": "ctx:vehicle_teleop:z4",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vehicle_teleop",
+"dst": "ctx:vehicle_teleop:z1",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vehicle_teleop",
+"dst": "ctx:vehicle_teleop:z3",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vehicle_teleop",
+"dst": "ctx:vehicle_teleop:z5",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vehicle_teleop",
+"dst": "ctx:vehicle_teleop:z8",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vehicle_teleop",
+"dst": "ctx:vehicle_teleop:z2",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vr_training_session",
+"dst": "type:ar_session",
+"rel": "SIMILAR_TO",
+"sim": 0.731
+},
+{
+"src": "type:vr_training_session",
+"dst": "type:vehicle_teleop",
+"rel": "SIMILAR_TO",
+"sim": 0.715
+},
+{
+"src": "type:vr_training_session",
+"dst": "ctx:vr_training_session:z2",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vr_training_session",
+"dst": "ctx:vr_training_session:z1",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vr_training_session",
+"dst": "ctx:vr_training_session:z8",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vr_training_session",
+"dst": "ctx:vr_training_session:z6",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vr_training_session",
+"dst": "ctx:vr_training_session:z0",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vr_training_session",
+"dst": "ctx:vr_training_session:z4",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vr_training_session",
+"dst": "ctx:vr_training_session:z7",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vr_training_session",
+"dst": "ctx:vr_training_session:z5",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vr_training_session",
+"dst": "ctx:vr_training_session:z3",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:vr_training_session",
+"dst": "ctx:vr_training_session:z9",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:parking_occupancy",
+"dst": "type:traffic_monitor",
+"rel": "SIMILAR_TO",
+"sim": 0.87
+},
+{
+"src": "type:parking_occupancy",
+"dst": "type:iot_aggregator",
+"rel": "SIMILAR_TO",
+"sim": 0.702
+},
+{
+"src": "type:parking_occupancy",
+"dst": "ctx:parking_occupancy:z6",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:parking_occupancy",
+"dst": "ctx:parking_occupancy:z3",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:parking_occupancy",
+"dst": "type:video_analytics",
+"rel": "PREEMPTED",
+"n": 1,
+"migrated": 0,
+"displaced": 1
+},
+{
+"src": "type:parking_occupancy",
+"dst": "ctx:parking_occupancy:z1",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:parking_occupancy",
+"dst": "ctx:parking_occupancy:z2",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:parking_occupancy",
+"dst": "ctx:parking_occupancy:z4",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:parking_occupancy",
+"dst": "ctx:parking_occupancy:z8",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:parking_occupancy",
+"dst": "type:vehicle_teleop",
+"rel": "PREEMPTED",
+"n": 2,
+"migrated": 1,
+"displaced": 1
+},
+{
+"src": "type:parking_occupancy",
+"dst": "ctx:parking_occupancy:z7",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:parking_occupancy",
+"dst": "type:vr_training_session",
+"rel": "PREEMPTED",
+"n": 1,
+"migrated": 1,
+"displaced": 0
+},
+{
+"src": "type:parking_occupancy",
+"dst": "ctx:parking_occupancy:z0",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:log_archive_batch",
+"dst": "ctx:log_archive_batch:z1",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:log_archive_batch",
+"dst": "ctx:log_archive_batch:z4",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:log_archive_batch",
+"dst": "ctx:log_archive_batch:z2",
+"rel": "HAS_CTX"
+},
+{
+"src": "type:log_archive_batch",
+"dst": "ctx:log_archive_batch:z7",
+"rel": "HAS_CTX"
+},
+{
+"src": "ctx:video_analytics:z1",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 5.532149614522009,
+"f": 0.0,
+"last_t": 9537.3
+},
+{
+"src": "ctx:video_analytics:z1",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7500.0
+},
+{
+"src": "ctx:video_analytics:z6",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 6.650182845009893,
+"f": 0.0,
+"last_t": 10082.6
+},
+{
+"src": "ctx:video_analytics:z6",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 2.0,
+"f": 2.0,
+"last_t": 5400.0
+},
+{
+"src": "ctx:video_analytics:z6",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 2.0,
+"f": 0.0,
+"last_t": 5400.0
+},
+{
+"src": "ctx:video_analytics:z6",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 5400.0
+},
+{
+"src": "ctx:video_analytics:z6",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 5400.0
+},
+{
+"src": "ctx:video_analytics:z9",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.7653043939882131,
+"f": 0.0,
+"last_t": 10503.0
+},
+{
+"src": "ctx:iot_aggregator:z6",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.5386591047785099,
+"f": 0.0,
+"last_t": 5400.0
+},
+{
+"src": "ctx:iot_aggregator:z6",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3196.3
+},
+{
+"src": "ctx:iot_aggregator:z6",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3408.1
+},
+{
+"src": "ctx:traffic_monitor:z6",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 6.466129057688917,
+"f": 0.9064888068756596,
+"last_t": 3968.3
+},
+{
+"src": "ctx:traffic_monitor:z6",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 2863.9
+},
+{
+"src": "ctx:traffic_monitor:z6",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3036.6
+},
+{
+"src": "ctx:traffic_monitor:z6",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.3130334837327684,
+"f": 0.0,
+"last_t": 9115.3
+},
+{
+"src": "ctx:traffic_monitor:z6",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3177.7
+},
+{
+"src": "ctx:traffic_monitor:z6",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3458.4
+},
+{
+"src": "ctx:traffic_monitor:z6",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9340.0
+},
+{
+"src": "ctx:ar_session:z1",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 4.778052677374378,
+"f": 0.0,
+"last_t": 10406.4
+},
+{
+"src": "ctx:ar_session:z1",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7500.0
+},
+{
+"src": "ctx:traffic_monitor:z1",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 3.315811943983887,
+"f": 0.7215109401412316,
+"last_t": 10064.4
+},
+{
+"src": "ctx:traffic_monitor:z1",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 1.3707023929962547,
+"f": 0.0,
+"last_t": 7950.6
+},
+{
+"src": "ctx:traffic_monitor:z1",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 3.9719946634747143,
+"f": 0.0,
+"last_t": 2962.4
+},
+{
+"src": "ctx:traffic_monitor:z1",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3041.7
+},
+{
+"src": "ctx:traffic_monitor:z1",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.9945084646435398,
+"f": 0.0,
+"last_t": 6000.4
+},
+{
+"src": "ctx:traffic_monitor:z1",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 2.6968761483879433,
+"f": 0.0,
+"last_t": 10197.2
+},
+{
+"src": "ctx:traffic_monitor:z1",
+"dst": "zone:z4",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9429.7
+},
+{
+"src": "ctx:ar_session:z6",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 2.490650909559622,
+"f": 0.0,
+"last_t": 9340.0
+},
+{
+"src": "ctx:ar_session:z6",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 3.0,
+"f": 1.0,
+"last_t": 5400.0
+},
+{
+"src": "ctx:ar_session:z6",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 5400.0
+},
+{
+"src": "ctx:ar_session:z6",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7500.0
+},
+{
+"src": "rule:traffic_monitor",
+"dst": "zone:z0",
+"rel": "PREFERS",
+"confidence": 1.0,
+"valid": true
+},
+{
+"src": "ctx:video_analytics:z3",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 2.6147645500498573,
+"f": 0.0,
+"last_t": 9387.4
+},
+{
+"src": "ctx:video_analytics:z3",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 6296.3
+},
+{
+"src": "ctx:ar_session:z3",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 2700.0
+},
+{
+"src": "ctx:iot_aggregator:z3",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 1.9845251733374139,
+"f": 0.0,
+"last_t": 2810.3
+},
+{
+"src": "ctx:iot_aggregator:z1",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 2779.4
+},
+{
+"src": "ctx:video_analytics:z0",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 2.230233025397763,
+"f": 0.0,
+"last_t": 7792.3
+},
+{
+"src": "ctx:iot_aggregator:z2",
+"dst": "zone:z4",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 2991.1
+},
+{
+"src": "ctx:traffic_monitor:z2",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 2.944989770011358,
+"f": 0.9506041905927405,
+"last_t": 10669.5
+},
+{
+"src": "ctx:traffic_monitor:z2",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9558.1
+},
+{
+"src": "ctx:iot_aggregator:z5",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3113.6
+},
+{
+"src": "ctx:traffic_monitor:z0",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3297.1
+},
+{
+"src": "ctx:traffic_monitor:z0",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3674.9
+},
+{
+"src": "ctx:traffic_monitor:z7",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3393.0
+},
+{
+"src": "ctx:traffic_monitor:z7",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.2818392497117577,
+"f": 0.0,
+"last_t": 10154.6
+},
+{
+"src": "ctx:traffic_monitor:z7",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 2.649547268135458,
+"f": 0.0,
+"last_t": 10177.1
+},
+{
+"src": "ctx:traffic_monitor:z7",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10289.3
+},
+{
+"src": "ctx:traffic_monitor:z7",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10711.9
+},
+{
+"src": "ctx:iot_aggregator:z7",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.7461501990183863,
+"f": 0.0,
+"last_t": 10446.3
+},
+{
+"src": "ctx:iot_aggregator:z7",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:iot_aggregator:z7",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9024.1
+},
+{
+"src": "ctx:ar_session:z8",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3396.7
+},
+{
+"src": "ctx:ar_session:z9",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3447.4
+},
+{
+"src": "ctx:traffic_monitor:z8",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3462.7
+},
+{
+"src": "ctx:traffic_monitor:z8",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 6951.8
+},
+{
+"src": "ctx:traffic_monitor:z8",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 8659.6
+},
+{
+"src": "ctx:traffic_monitor:z8",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9535.1
+},
+{
+"src": "ctx:iot_aggregator:z4",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3553.9
+},
+{
+"src": "ctx:video_analytics:z7",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 3.122077633081687,
+"f": 0.0,
+"last_t": 10711.9
+},
+{
+"src": "ctx:video_analytics:z7",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 2.7751543152667706,
+"f": 1.7751543152667706,
+"last_t": 9619.4
+},
+{
+"src": "ctx:video_analytics:z7",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 3.0,
+"f": 1.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:video_analytics:z7",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:video_analytics:z7",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10158.2
+},
+{
+"src": "ctx:vehicle_teleop:z7",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 2.463400869830338,
+"f": 0.0,
+"last_t": 10215.0
+},
+{
+"src": "ctx:vehicle_teleop:z7",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 4.6302992320187855,
+"f": 0.0,
+"last_t": 10722.4
+},
+{
+"src": "ctx:video_analytics:z8",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 4.70564851905752,
+"f": 0.0,
+"last_t": 9535.1
+},
+{
+"src": "ctx:video_analytics:z8",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 8161.0
+},
+{
+"src": "ctx:video_analytics:z8",
+"dst": "zone:z4",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9126.4
+},
+{
+"src": "ctx:vehicle_teleop:z9",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 3674.9
+},
+{
+"src": "ctx:vehicle_teleop:z9",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 1.7159302714616205,
+"f": 3.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:digital_twin:z6",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 4003.0
+},
+{
+"src": "ctx:digital_twin:z6",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 5421.9
+},
+{
+"src": "ctx:digital_twin:z6",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 2.941349110519214,
+"f": 3.7139442332920205,
+"last_t": 9472.3
+},
+{
+"src": "ctx:digital_twin:z6",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7316.8
+},
+{
+"src": "ctx:digital_twin:z6",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7900.7
+},
+{
+"src": "ctx:digital_twin:z6",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7953.8
+},
+{
+"src": "ctx:digital_twin:z6",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.8755261789756115,
+"f": 0.9005739591538044,
+"last_t": 9543.9
+},
+{
+"src": "ctx:federated_ml:z0",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 0.7421474615276122,
+"f": 1.0,
+"last_t": 5636.9
+},
+{
+"src": "ctx:federated_ml:z0",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 0.6848241841050837,
+"f": 1.0,
+"last_t": 9367.5
+},
+{
+"src": "ctx:digital_twin:z8",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 0.6922081235594649,
+"f": 1.0,
+"last_t": 6024.2
+},
+{
+"src": "ctx:digital_twin:z8",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7073.6
+},
+{
+"src": "ctx:vr_training_session:z2",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 4650.8
+},
+{
+"src": "ctx:vr_training_session:z2",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9367.5
+},
+{
+"src": "ctx:digital_twin:z0",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 0.5745703914846536,
+"f": 1.0,
+"last_t": 7793.8
+},
+{
+"src": "ctx:vr_training_session:z1",
+"dst": "zone:z4",
+"rel": "ROUTED_TO",
+"s": 2.1010925329493855,
+"f": 0.0,
+"last_t": 9475.8
+},
+{
+"src": "ctx:vr_training_session:z1",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7020.8
+},
+{
+"src": "ctx:vr_training_session:z1",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7708.1
+},
+{
+"src": "ctx:vr_training_session:z1",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7737.2
+},
+{
+"src": "ctx:vr_training_session:z1",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 8013.9
+},
+{
+"src": "ctx:vr_training_session:z1",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10219.1
+},
+{
+"src": "ctx:federated_ml:z8",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 1.4586218520767131,
+"f": 1.0,
+"last_t": 6902.4
+},
+{
+"src": "ctx:federated_ml:z8",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 0.5878984538935083,
+"f": 1.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:vr_training_session:z8",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 2.331299220789199,
+"f": 0.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:vr_training_session:z8",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 1.6347332051541055,
+"f": 0.0,
+"last_t": 10154.6
+},
+{
+"src": "ctx:vr_training_session:z8",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9731.2
+},
+{
+"src": "ctx:federated_ml:z6",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 1.5880456251454824,
+"f": 0.8810729216818485,
+"last_t": 8157.6
+},
+{
+"src": "ctx:federated_ml:z6",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 5400.0
+},
+{
+"src": "ctx:federated_ml:z6",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 1.2442696947385843,
+"f": 1.985492411021455,
+"last_t": 8015.4
+},
+{
+"src": "ctx:federated_ml:z6",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.2415464806308865,
+"f": 1.0,
+"last_t": 10423.2
+},
+{
+"src": "ctx:parking_occupancy:z6",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 5400.0
+},
+{
+"src": "ctx:parking_occupancy:z6",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.8326154429332133,
+"f": 0.0,
+"last_t": 10232.9
+},
+{
+"src": "ctx:ar_session:z5",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.7969458441524064,
+"f": 0.0,
+"last_t": 10289.3
+},
+{
+"src": "ctx:drone_control:z8",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 3.8946665285830293,
+"f": 0.0,
+"last_t": 9126.4
+},
+{
+"src": "ctx:digital_twin:z1",
+"dst": "zone:z4",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 5526.9
+},
+{
+"src": "ctx:digital_twin:z1",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 6927.2
+},
+{
+"src": "ctx:digital_twin:z1",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7500.0
+},
+{
+"src": "ctx:iot_aggregator:z8",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 5559.9
+},
+{
+"src": "ctx:iot_aggregator:z8",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 8995.7
+},
+{
+"src": "ctx:vr_training_session:z6",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 5581.1
+},
+{
+"src": "ctx:vr_training_session:z6",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 6974.5
+},
+{
+"src": "ctx:vr_training_session:z6",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9585.8
+},
+{
+"src": "ctx:vehicle_teleop:z6",
+"dst": "zone:z4",
+"rel": "ROUTED_TO",
+"s": 1.6179829280274038,
+"f": 0.0,
+"last_t": 8090.4
+},
+{
+"src": "ctx:vehicle_teleop:z6",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 3.6479549642307947,
+"f": 0.0,
+"last_t": 8378.4
+},
+{
+"src": "ctx:federated_ml:z1",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 2.8540863770729468,
+"f": 0.0,
+"last_t": 6026.0
+},
+{
+"src": "ctx:federated_ml:z1",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 0.6781324038032049,
+"f": 1.0,
+"last_t": 7792.3
+},
+{
+"src": "ctx:federated_ml:z1",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 0.6696081018739113,
+"f": 1.0,
+"last_t": 8032.8
+},
+{
+"src": "ctx:federated_ml:z1",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 0.8938367909033061,
+"f": 1.0,
+"last_t": 7192.1
+},
+{
+"src": "ctx:federated_ml:z1",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 0.8502905314756022,
+"f": 1.0,
+"last_t": 7656.7
+},
+{
+"src": "ctx:federated_ml:z1",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7500.0
+},
+{
+"src": "ctx:federated_ml:z1",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 0.8879703029252024,
+"f": 1.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:federated_ml:z1",
+"dst": "zone:z4",
+"rel": "ROUTED_TO",
+"s": 0.9268914018751223,
+"f": 1.0,
+"last_t": 9126.4
+},
+{
+"src": "ctx:federated_ml:z5",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 5712.6
+},
+{
+"src": "ctx:federated_ml:z5",
+"dst": "zone:z4",
+"rel": "ROUTED_TO",
+"s": 0.9913349122276706,
+"f": 1.0,
+"last_t": 7869.6
+},
+{
+"src": "ctx:ar_session:z4",
+"dst": "zone:z4",
+"rel": "ROUTED_TO",
+"s": 1.6629373511491368,
+"f": 0.0,
+"last_t": 7869.6
+},
+{
+"src": "ctx:ar_session:z0",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 5897.7
+},
+{
+"src": "ctx:parking_occupancy:z3",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 0.704646810108459,
+"f": 1.0,
+"last_t": 7768.1
+},
+{
+"src": "ctx:vr_training_session:z0",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 5971.8
+},
+{
+"src": "ctx:vr_training_session:z0",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10386.4
+},
+{
+"src": "ctx:drone_control:z1",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 2.2572561768628407,
+"f": 0.0,
+"last_t": 9477.5
+},
+{
+"src": "ctx:federated_ml:z9",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 0.7230496724218195,
+"f": 1.0,
+"last_t": 7708.1
+},
+{
+"src": "ctx:federated_ml:z9",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10310.1
+},
+{
+"src": "ctx:federated_ml:z3",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 6164.4
+},
+{
+"src": "ctx:federated_ml:z3",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 6353.4
+},
+{
+"src": "ctx:federated_ml:z3",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 0.9999614925647324,
+"f": 1.0,
+"last_t": 8386.7
+},
+{
+"src": "ctx:federated_ml:z3",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9139.4
+},
+{
+"src": "ctx:video_analytics:z2",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 6295.8
+},
+{
+"src": "ctx:drone_control:z3",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 6296.3
+},
+{
+"src": "ctx:federated_ml:z7",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 0.8994822184063842,
+"f": 1.0,
+"last_t": 7132.8
+},
+{
+"src": "ctx:vr_training_session:z4",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 6597.4
+},
+{
+"src": "ctx:vr_training_session:z4",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9925.1
+},
+{
+"src": "ctx:vehicle_teleop:z4",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.486121513903278,
+"f": 0.0,
+"last_t": 10369.0
+},
+{
+"src": "ctx:vr_training_session:z7",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 2.7653384453488385,
+"f": 0.0,
+"last_t": 10423.2
+},
+{
+"src": "ctx:vr_training_session:z7",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7939.5
+},
+{
+"src": "ctx:vr_training_session:z7",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.9906861581012825,
+"f": 0.0,
+"last_t": 9048.6
+},
+{
+"src": "ctx:drone_control:z7",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 4.972745074161464,
+"f": 0.0,
+"last_t": 10722.4
+},
+{
+"src": "ctx:drone_control:z7",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:video_analytics:z4",
+"dst": "zone:z4",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 6927.2
+},
+{
+"src": "ctx:video_analytics:z4",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9472.3
+},
+{
+"src": "ctx:vr_training_session:z5",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7008.9
+},
+{
+"src": "ctx:vr_training_session:z5",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7983.4
+},
+{
+"src": "ctx:drone_control:z6",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7085.0
+},
+{
+"src": "ctx:vehicle_teleop:z1",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 2.46925394016487,
+"f": 0.0,
+"last_t": 9094.8
+},
+{
+"src": "ctx:vehicle_teleop:z1",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7500.0
+},
+{
+"src": "ctx:vehicle_teleop:z1",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7914.3
+},
+{
+"src": "ctx:vehicle_teleop:z1",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10540.3
+},
+{
+"src": "ctx:vehicle_teleop:z3",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.5486554048282843,
+"f": 0.0,
+"last_t": 10349.2
+},
+{
+"src": "ctx:vehicle_teleop:z3",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10093.3
+},
+{
+"src": "ctx:log_archive_batch:z1",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7500.0
+},
+{
+"src": "ctx:vr_training_session:z3",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7656.7
+},
+{
+"src": "ctx:vr_training_session:z9",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 1.647496565034989,
+"f": 0.0,
+"last_t": 9992.3
+},
+{
+"src": "ctx:digital_twin:z9",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 0.9718687068201954,
+"f": 1.0,
+"last_t": 7914.9
+},
+{
+"src": "ctx:parking_occupancy:z1",
+"dst": "zone:z4",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7829.6
+},
+{
+"src": "ctx:parking_occupancy:z1",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9615.5
+},
+{
+"src": "ctx:parking_occupancy:z1",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10021.2
+},
+{
+"src": "ctx:parking_occupancy:z1",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10031.2
+},
+{
+"src": "ctx:traffic_monitor:z3",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7882.6
+},
+{
+"src": "ctx:traffic_monitor:z3",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 1.903735325983758,
+"f": 0.0,
+"last_t": 8691.5
+},
+{
+"src": "ctx:traffic_monitor:z3",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 8496.6
+},
+{
+"src": "ctx:vehicle_teleop:z5",
+"dst": "zone:z4",
+"rel": "ROUTED_TO",
+"s": 1.6490693084779802,
+"f": 0.0,
+"last_t": 10154.3
+},
+{
+"src": "ctx:vehicle_teleop:z5",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10200.0
+},
+{
+"src": "ctx:traffic_monitor:z4",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.6081269556196738,
+"f": 0.0,
+"last_t": 10492.7
+},
+{
+"src": "ctx:traffic_monitor:z4",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 8090.4
+},
+{
+"src": "ctx:parking_occupancy:z2",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7920.7
+},
+{
+"src": "ctx:parking_occupancy:z2",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:parking_occupancy:z4",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 7953.8
+},
+{
+"src": "ctx:parking_occupancy:z4",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10200.0
+},
+{
+"src": "ctx:vehicle_teleop:z8",
+"dst": "zone:z7",
+"rel": "ROUTED_TO",
+"s": 7.674818000220673,
+"f": 4.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:vehicle_teleop:z8",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:vehicle_teleop:z8",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10038.5
+},
+{
+"src": "ctx:traffic_monitor:z5",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 8042.8
+},
+{
+"src": "ctx:traffic_monitor:z5",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 0.8591276708700293,
+"f": 2.0,
+"last_t": 10349.2
+},
+{
+"src": "ctx:vehicle_teleop:z2",
+"dst": "zone:z3",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 8081.2
+},
+{
+"src": "ctx:parking_occupancy:z8",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.617103051357329,
+"f": 0.9815535538993366,
+"last_t": 10599.5
+},
+{
+"src": "ctx:drone_control:z2",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 8289.7
+},
+{
+"src": "ctx:digital_twin:z5",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 0.8896987859639577,
+"f": 1.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:digital_twin:z5",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 0.9852268002104354,
+"f": 1.0,
+"last_t": 10158.2
+},
+{
+"src": "ctx:ar_session:z7",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:ar_session:z7",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:iot_aggregator:z9",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9000.0
+},
+{
+"src": "ctx:iot_aggregator:z9",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9664.0
+},
+{
+"src": "ctx:drone_control:z5",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 2.7233389070359397,
+"f": 0.0,
+"last_t": 10158.2
+},
+{
+"src": "ctx:video_analytics:z5",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9139.4
+},
+{
+"src": "ctx:video_analytics:z5",
+"dst": "zone:z5",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9560.6
+},
+{
+"src": "ctx:parking_occupancy:z7",
+"dst": "zone:z9",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9356.0
+},
+{
+"src": "ctx:drone_control:z4",
+"dst": "zone:z4",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9472.3
+},
+{
+"src": "ctx:iot_aggregator:z0",
+"dst": "zone:z8",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9707.6
+},
+{
+"src": "ctx:parking_occupancy:z0",
+"dst": "zone:z2",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9746.8
+},
+{
+"src": "ctx:traffic_monitor:z9",
+"dst": "zone:z0",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 9950.3
+},
+{
+"src": "ctx:traffic_monitor:z9",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10503.0
+},
+{
+"src": "ctx:log_archive_batch:z4",
+"dst": "zone:z6",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10200.0
+},
+{
+"src": "ctx:log_archive_batch:z2",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10310.3
+},
+{
+"src": "ctx:log_archive_batch:z7",
+"dst": "zone:z1",
+"rel": "ROUTED_TO",
+"s": 1.0,
+"f": 0.0,
+"last_t": 10439.3
+}
+],
+"size": {
+"nodes": 114,
+"edges": 425,
+"edges_by_relation": {
+"NEAR": 90,
+"SIMILAR_TO": 18,
+"HAS_CTX": 92,
+"PREEMPTED": 22,
+"ROUTED_TO": 202,
+"PREFERS": 1
+}
+}
+}

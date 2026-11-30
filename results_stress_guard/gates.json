@@ -1,0 +1,85 @@
+{
+ "model": [
+  "C:\\Users\\IIITK\\Documents\\John-Sree\\Edge-Orch\\local_llm\\Qwen2.5-7B-Instruct-Q4_K_M.gguf"
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "gates": {
+  "R1_no_sla_violations_on_new_placements": true,
+  "R2_graph_sla_compliant_acceptance_not_worse_than_flat": true,
+  "R3_memory_raises_sla_compliant_acceptance": false,
+  "R4_graph_memory_precision_higher": true,
+  "R5_graph_fewer_blocked_memory_suggestions": true,
+  "R6_graph_more_precise_on_similar_new_types": false,
+  "R7_graph_fewer_wasted_attempts": true,
+  "R8_graph_prompt_overhead_at_most_25pct": true
+ },
+ "primary_family": {
+  "graph_memory - flat_memory: memory_precision_first": {
+   "mean_diff": 0.272,
+   "ci95": 0.068,
+   "p_wilcoxon": 0.001953125,
+   "p_holm_primary": 0.009765625
+  },
+  "graph_memory - flat_memory: prec_similar_types": {
+   "mean_diff": -0.0517,
+   "ci95": 0.0961,
+   "p_wilcoxon": 0.49609375,
+   "p_holm_primary": 0.9921875
+  },
+  "graph_memory - flat_memory: wasted_memory_attempts_per_100req": {
+   "mean_diff": -5.92,
+   "ci95": 1.7194,
+   "p_wilcoxon": 0.001953125,
+   "p_holm_primary": 0.009765625
+  },
+  "graph_memory - flat_memory: memory_first_blocked_per_100req": {
+   "mean_diff": -3.2,
+   "ci95": 0.5985,
+   "p_wilcoxon": 0.001953125,
+   "p_holm_primary": 0.009765625
+  },
+  "graph_memory - flat_memory: acceptance_sla_compliant": {
+   "mean_diff": -0.0008,
+   "ci95": 0.0033,
+   "p_wilcoxon": 0.80078125,
+   "p_holm_primary": 0.9921875
+  },
+  "graph_memory - no_memory: acceptance_sla_compliant": {
+   "mean_diff": 0.0001,
+   "ci95": 0.0035,
+   "p_wilcoxon": 0.927734375,
+   "p_holm_primary": 0.927734375
+  },
+  "graph_memory - no_memory: llm_reach_per_100req": {
+   "mean_diff": -21.77,
+   "ci95": 1.0579,
+   "p_wilcoxon": 0.001953125,
+   "p_holm_primary": 0.00390625
+  },
+  "flat_memory - no_memory: acceptance_sla_compliant": {
+   "mean_diff": 0.0009,
+   "ci95": 0.0027,
+   "p_wilcoxon": 0.67578125,
+   "p_holm_primary": 0.67578125
+  },
+  "flat_memory - no_memory: llm_reach_per_100req": {
+   "mean_diff": -21.85,
+   "ci95": 1.2895,
+   "p_wilcoxon": 0.001953125,
+   "p_holm_primary": 0.00390625
+  }
+ },
+ "scipy": "1.15.3",
+ "definitions": "see STUDY_STRESS.md"
+}
