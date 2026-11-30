@@ -96,7 +96,8 @@ python3 src/run_study.py --workload stress_guard --stage eval
 python3 src/analyze_study.py --workload stress_guard
 ```
 
-Results go to `results_stress_guard/`: gates R1–R8, `fig4_memory_comparison.png`,
+Results go to `results_stress_guard/`: gates R1–R8, `posthoc_stats.csv`
+(precision counting blocked suggestions as misses, post-hoc), `fig4_memory_comparison.png`,
 and `fig5_graph_memory.png` drawn from the saved graph
 (`eval/graphs/graph_memory_seed0.json`; redraw with
 `python3 src/draw_graph.py <graph.json> <out.png>`). Re-running

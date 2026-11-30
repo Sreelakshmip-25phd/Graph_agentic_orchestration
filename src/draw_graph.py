@@ -2,11 +2,11 @@
 """fig5: the graph memory learned in one run, drawn from the saved graph
 (results_*/eval/graphs/graph_memory_seed<n>.json, written by run_study.py).
 
-Left: what the graph knows about structure - zones by region with RTT
-(NEAR), service types with similarity (SIMILAR_TO), failed servers per
-zone, preemption outcomes between types (PREEMPTED), learned rules
-(PREFERS) and the phase-C hotspot path.
-Right: the per-origin routes (type@origin -ROUTED_TO-> zone) for the new
+(a) zones by region with RTT (NEAR), failed servers per zone and the
+phase-C hotspot path; (b) service types with their latency budget and
+similarity (SIMILAR_TO); under both, the most frequent preemption outcomes
+(PREEMPTED) and learned rules (PREFERS).
+(c) the per-origin routes (type@origin -ROUTED_TO-> zone) for the new
 types and the familiar types they are similar to. Arrow width = decayed
 evidence, colour = success share; a dashed arrow breaks the type's latency
 budget.
@@ -30,7 +30,13 @@ INTRA_MS = 1.0
 ZPOS = {"z0": (-0.17, 0.50), "z1": (0.17, 0.50), "z2": (-0.17, 0.18), "z3": (0.17, 0.18),
         "z4": (0.62, -0.10), "z5": (0.86, -0.36), "z6": (0.58, -0.56),
         "z8": (-0.62, -0.10), "z9": (-0.86, -0.36), "z7": (-0.58, -0.56)}
-# ring order keeps similar types next to each other (short similarity arcs)
+# panel (b) layout: two groups whose similarity edges do not cross
+TPOS = {"ar_session": (0.27, 0.98), "vr_training_session": (0.03, 0.80),
+        "drone_control": (0.51, 0.80), "vehicle_teleop": (0.27, 0.62),
+        "video_analytics": (0.66, 0.36), "traffic_monitor": (0.40, 0.18),
+        "parking_occupancy": (0.92, 0.18), "digital_twin": (0.10, -0.02),
+        "iot_aggregator": (0.66, -0.02),
+        "federated_ml": (0.85, 0.74), "log_archive_batch": (0.85, 0.58)}
 TYPE_ORDER = ["ar_session", "vr_training_session", "vehicle_teleop", "drone_control",
               "federated_ml", "digital_twin", "iot_aggregator", "traffic_monitor",
               "parking_occupancy", "video_analytics", "log_archive_batch"]
@@ -115,21 +121,20 @@ def draw(graph_path, out_path, scen_dir):
                if n["kind"] == "type" and n["id"].split(":")[1] not in TYPE_ORDER)
 
     fig = plt.figure(figsize=(17, 8.6))
-    axL = fig.add_axes([0.0, 0.04, 0.52, 0.86])
     size = G["size"]
     fig.text(0.01, 0.965, f"Graph memory after one Stress run: {size['nodes']} nodes, "
              f"{size['edges']} edges", fontsize=14, fontweight="bold", color=INK)
     rel = ", ".join(f"{k} {v}" for k, v in sorted(size["edges_by_relation"].items()))
     fig.text(0.01, 0.935, f"Edges by relation: {rel}", fontsize=9, color=INK2)
 
-    # ---------------- left: structure
-    ax = axL
-    ax.set_xlim(-1.75, 1.75)
-    ax.set_ylim(-1.78, 1.3)
+    # ---------------- (a) zones, RTT, failures, hotspot
+    ax = fig.add_axes([0.0, 0.17, 0.31, 0.72])
+    ax.set_xlim(-1.12, 1.12)
+    ax.set_ylim(-1.02, 0.9)
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_title("(a) Zones, RTT, similar types, failures, preemptions, rules",
-                 fontsize=10, color=INK, loc="left")
+    fig.text(0.01, 0.905, "(a) Zones (servers), RTT, failed servers, phase-C hotspot",
+             fontsize=10, color=INK)
     reg = _region_of(rep)
     seen = set()
     best_cross = {}
@@ -156,43 +161,50 @@ def draw(graph_path, out_path, scen_dir):
                 ha="center", va="center", zorder=2,
                 bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=.8))
     _zone_map(ax, rep, servers, fail=fail)
-    # hotspot path
     hz = [z for z, _ in rep["hotspot"]]
     for a, b in zip(hz, hz[1:]):
         _arrow(ax, ZPOS[a], ZPOS[b], "#d1495b", 2.2, rad=-0.35, z=2, alpha=.8)
     ax.text(0.0, -0.80, "phase-C hotspot:\n" + " → ".join(hz), color="#d1495b",
             ha="center", va="top", fontsize=8.5)
 
-    # types on an ellipse
-    tpos = {}
-    for i, t in enumerate(types):
-        ang = np.pi / 2 + 2 * np.pi * i / len(types) + np.pi / len(types)
-        tpos[t] = (1.42 * np.cos(ang), 1.12 * np.sin(ang))
-    for t, (x, y) in tpos.items():
-        new = t in new_types
-        budget = cat.get(t, {}).get("latency_ms")
-        ax.text(x, y, f"{t}\n{budget} ms" if budget else t, ha="center", va="center",
-                fontsize=7.5, color=INK, zorder=6,
-                bbox=dict(boxstyle="round,pad=0.3", fc="#fff4e5" if new else "white",
-                          ec="#d4874b" if new else "#9fb4cf", lw=1.4 if new else 1))
+    # ---------------- (b) service types and similarity
+    ab = fig.add_axes([0.315, 0.17, 0.205, 0.72])
+    ab.set_xlim(-0.08, 1.08)
+    ab.set_ylim(-0.12, 1.08)
+    ab.axis("off")
+    fig.text(0.315, 0.905, "(b) Service types, latency budget, similarity",
+             fontsize=10, color=INK)
+    tpos = {t: TPOS[t] for t in types if t in TPOS}
+    spare = [t for t in types if t not in TPOS]
+    for i, t in enumerate(spare):           # types not in the fixed layout
+        tpos[t] = (0.85, 0.40 - 0.12 * i)
     done = set()
     for e in edges["SIMILAR_TO"]:
         a, b = e["src"].split(":")[1], e["dst"].split(":")[1]
         if (b, a) in done or a not in tpos or b not in tpos:
             continue
         done.add((a, b))
-        p0, p2 = np.array(tpos[a]), np.array(tpos[b])
-        mid = (p0 + p2) / 2
-        nm = np.hypot(*mid)
-        c = mid + (mid / nm) * 0.42 if nm > 0.3 else mid   # bow outward
-        tt = np.linspace(0.12, 0.88, 40)[:, None]
-        curve = (1 - tt) ** 2 * p0 + 2 * (1 - tt) * tt * c + tt ** 2 * p2
-        ax.plot(curve[:, 0], curve[:, 1], color=SIM, lw=1.3, ls="--", zorder=5)
-        lp = 0.25 * p0 + 0.5 * c + 0.25 * p2
-        ax.text(lp[0], lp[1], f"{e['sim']:.2f}", color=SIM, fontsize=7, ha="center",
-                va="center", zorder=6,
-                bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none"))
-    # preemptions: top 4, arrow incoming -> victim
+        (x1, y1), (x2, y2) = tpos[a], tpos[b]
+        ab.plot([x1, x2], [y1, y2], color=SIM, lw=0.8 + 6 * max(e["sim"] - 0.55, 0),
+                zorder=1, solid_capstyle="round")
+        ab.text((x1 + x2) / 2, (y1 + y2) / 2, f"{e['sim']:.2f}", color=SIM, fontsize=7,
+                ha="center", va="center", zorder=2,
+                bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none"))
+    for t, (x, y) in tpos.items():
+        new = t in new_types
+        budget = cat.get(t, {}).get("latency_ms")
+        ab.text(x, y, f"{t}\n{budget} ms" if budget else t, ha="center", va="center",
+                fontsize=7.5, color=INK, zorder=3,
+                bbox=dict(boxstyle="round,pad=0.3", fc="#fff4e5" if new else "white",
+                          ec="#d4874b" if new else "#9fb4cf", lw=1.4 if new else 1))
+    alone = [t for t in tpos if not any(t in d for d in done)]
+    if alone:
+        ab.text(0.85, 0.51, "no similar type\n(" + ", ".join(
+                    sorted(t.split("_")[0] for t in alone)) + ")", fontsize=7, color=INK2, ha="center", va="top")
+    ab.text(-0.08, -0.12, "orange = new in phase C\nline width and number = similarity",
+            fontsize=7.5, color=INK2, va="bottom")
+
+    # preemptions and rules, under both panels
     pre = sorted(edges["PREEMPTED"], key=lambda e: -e["n"])[:4]
     lines = []
     for e in pre:
@@ -204,10 +216,10 @@ def draw(graph_path, out_path, scen_dir):
              for e in edges["PREFERS"]]
     txt = "Preemptions (top 4 PREEMPTED edges):\n  " + "\n  ".join(lines or ["none"])
     txt += "\nLearned rules (PREFERS):\n  " + "\n  ".join(rules or ["none"])
-    ax.text(-1.75, -1.78, txt, fontsize=7.5, color=INK2, va="bottom", family="monospace")
-    ax.text(1.75, -1.78, "✕n = failed servers in the zone\nsolid = RTT within region,"
-            " dashed = closest\nlink between regions (ms)\npurple = similar types",
-            fontsize=7.5, color=INK2, va="bottom", ha="right")
+    fig.text(0.01, 0.015, txt, fontsize=7.5, color=INK2, va="bottom", family="monospace")
+    fig.text(0.515, 0.015, "✕n = failed servers in the zone\nsolid = RTT within region,"
+             " dashed = closest\nlink between regions (ms)",
+             fontsize=7.5, color=INK2, va="bottom", ha="right")
 
     # ---------------- right: routes for new types and their similar types
     show = []
@@ -219,7 +231,7 @@ def draw(graph_path, out_path, scen_dir):
         routes[st].append((origin, e["dst"].split(":")[1], e["s"], e["f"]))
     sims = {(e["src"].split(":")[1], e["dst"].split(":")[1]): e["sim"]
             for e in edges["SIMILAR_TO"]}
-    fig.text(0.535, 0.905,"(b) Learned routes per origin zone (type@origin → zone): "
+    fig.text(0.535, 0.905,"(c) Learned routes per origin zone (type@origin → zone): "
              "each new type next to the familiar type it is similar to", fontsize=10,
              color=INK)
     for row, (t, partner) in enumerate(show):

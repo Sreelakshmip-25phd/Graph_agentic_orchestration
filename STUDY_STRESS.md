@@ -350,3 +350,43 @@ blocked suggestions), LLM reach and SLA-compliant acceptance.
 `fig5_graph_memory.png` (guard run): the graph learned by graph memory on the
 first evaluation seed, drawn from the saved graph
 (`eval/graphs/graph_memory_seed<n>.json`, written by every graph-memory run).
+
+### Results of the guard run (Qwen2.5-7B, seeds 0–9)
+
+R1, R2, R4, R5, R7 and R8 pass; R3 and R6 fail (`results_stress_guard/gates.json`).
+
+- SLA violations: 0 in every condition.
+- Memory precision: graph 0.75, flat 0.48 (primary Holm p 0.010).
+- Memory suggestions that break the budget per 100 requests: graph 0.2, flat 3.4
+  (2% vs 20% of top suggestions; p 0.010).
+- Wasted memory attempts per 100 requests: graph 2.2, flat 8.1 (p 0.010).
+- LLM reach per 100 requests: none 52.9, flat 31.1, graph 31.1.
+- SLA-compliant acceptance ties: none 0.878, flat 0.879, graph 0.878 (R3 fails).
+- Precision on the similar new types: graph 0.75, flat 0.80, p 0.50 (R6 fails).
+
+### Post-hoc: precision that counts blocked suggestions (written after the guard run)
+
+Memory precision counts only suggestions that were tried. A suggestion the
+guard blocks is never tried, so it drops out of the count. For the similar
+new types, flat memory's top suggestion was blocked 298 times and tried 110
+times over the ten seeds; graph memory's was blocked 17 times and tried 115
+times. Flat's 0.80 on those types therefore describes about a quarter of its
+suggestions. Flat memory is keyed by service type only and suggests zones that
+worked for other origins; graph memory keys routes by origin and knows the RTT.
+
+A second precision counts a blocked top suggestion as a miss:
+first-try successes / (first tries + blocked top suggestions). This is
+defined after seeing the results. R6 stays failed as written; the new measure
+is reported as a post-hoc secondary result, with raw Wilcoxon p and outside
+every Holm family (`posthoc_stats.csv`, the "(post-hoc)" rows of
+`summary.csv`, `posthoc` in `gates.json`, two panels of fig 4).
+
+| | graph | flat | graph − flat | p (raw) |
+|---|---|---|---|---|
+| all types | 0.74 | 0.38 | +0.35 | 0.002 |
+| similar new types | 0.69 | 0.19 | +0.50 | 0.002 |
+
+Limitation: when the top suggestion is blocked and the next one is tried, the
+request counts once as a miss and once as a first try (graph: the next
+confident candidate; flat: the procedural rule). This applies to both
+conditions. A per-request count needs a new counter and a rerun.

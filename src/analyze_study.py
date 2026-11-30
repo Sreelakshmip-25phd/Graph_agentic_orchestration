@@ -80,6 +80,16 @@ GUARD_METRICS = STRESS_METRICS + [
     ("memory_blocked_share", "Share of memory suggestions blocked", "B", False),
     ("llm_pick_blocked_per_100req", "Blocked LLM zone picks / 100 req", "C", False),
 ]
+# Post-hoc (written after the guard run, STUDY_STRESS.md "Post-hoc"):
+# precision that counts a top suggestion the guard blocked as a miss.
+# Kept out of METRICS, so paired_stats.csv, its Holm adjustment and the
+# gates stay as written before the run; reported in posthoc_stats.csv.
+POSTHOC_METRICS = [
+    ("memory_precision_incl_blocked",
+     "Memory precision, blocked suggestion = miss (post-hoc)", "B", True),
+    ("prec_similar_incl_blocked",
+     "Memory precision, similar new types, blocked = miss (post-hoc)", "B", True),
+]
 # R gates: Holm over this primary family per comparison (fixed before the
 # guard run; STUDY_STRESS.md). paired_stats.csv keeps Holm over all metrics.
 GUARD_PRIMARY = {
@@ -129,6 +139,13 @@ def flatten(r, metrics=METRICS, rep=None):
     tries = sum(pbt.get(t, {}).get("first_tries", 0) for t in rep["similar_types"])
     ok = sum(pbt.get(t, {}).get("ok", 0) for t in rep["similar_types"])
     out["prec_similar_types"] = ok / tries if tries else None
+    if "memory_blocked_by_type" in r:      # guard runs: post-hoc precision
+        bl = sum(r["memory_blocked_by_type"].get(t, 0) for t in rep["similar_types"])
+        out["prec_similar_incl_blocked"] = ok / (tries + bl) if tries + bl else None
+        cn = r.get("counters", {})
+        den = cn.get("mem_first_attempts", 0) + cn.get("mem_first_blocked", 0)
+        out["memory_precision_incl_blocked"] = (cn.get("mem_first_success", 0) / den
+                                                if den else None)
     c = pbt.get(rep["control_type"], {})
     out["prec_control_type"] = (c["ok"] / c["first_tries"]
                                 if c.get("first_tries") else None)
@@ -239,6 +256,13 @@ def main():
                     continue
                 m, h = ci95(v)
                 w.writerow([GROUP[g], label, sysn, len(v), fmt(m), fmt(h)])
+        for k, label, g, _ in (POSTHOC_METRICS if guard else []):
+            for sysn in SYSTEMS:
+                v = [flat[(sysn, s)].get(k) for s in seeds if (sysn, s) in flat]
+                v = [x for x in v if x is not None]
+                if v:
+                    m, h = ci95(v)
+                    w.writerow([GROUP[g], label, sysn, len(v), fmt(m), fmt(h)])
 
     # ----------------------------------------------------- paired stats
     paired = {}
@@ -290,6 +314,7 @@ def main():
         extra = {}
         if guard:
             g, extra = guard_gates(pr, mean, flat, seeds)
+            extra["posthoc"] = posthoc_stats(base, flat, seeds)
         else:
             g = stress_gates(pr, mean)
         path_breakdown(base, runs, seeds)
@@ -412,6 +437,33 @@ def guard_gates(pr, mean, flat, seeds):
         None if not tg or not tf else tg / tf - 1 <= 0.25)
     extra = {"primary_family": {f"{a} - {b}: {k}": v for (a, b, k), v in prim.items()}}
     return g, extra
+
+
+def posthoc_stats(base, flat, seeds):
+    """Post-hoc graph - flat comparisons (STUDY_STRESS.md, "Post-hoc").
+    Raw Wilcoxon p only: not part of any pre-written family or gate."""
+    out, rows = {}, []
+    a, b = "graph_memory", "flat_memory"
+    for k, label, _, hib in POSTHOC_METRICS:
+        d = [flat[(a, s)][k] - flat[(b, s)][k] for s in seeds
+             if (a, s) in flat and (b, s) in flat and flat[(a, s)].get(k) is not None
+             and flat[(b, s)].get(k) is not None]
+        if not d:
+            continue
+        m, h = ci95(d)
+        p = (float(stats.wilcoxon(d, zero_method="wilcox").pvalue)
+             if len(d) >= 5 and any(x != 0 for x in d) else None)
+        r = {"comparison": f"{a} - {b}", "metric": label, "n_pairs": len(d),
+             "mean_diff": fmt(m), "ci95": fmt(h), "p_wilcoxon": fmt(p),
+             "higher_is_better": hib}
+        rows.append(r)
+        out[f"{a} - {b}: {k}"] = {kk: r[kk] for kk in ("mean_diff", "ci95", "p_wilcoxon")}
+    if rows:
+        with open(os.path.join(base, "posthoc_stats.csv"), "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+    return out
 
 
 def path_breakdown(base, runs, seeds):
@@ -580,8 +632,18 @@ def fig_memory_comparison(base, runs, seeds, guard=False):
                           - r["counters"].get("mem_success", 0)) / r["n_requests"],
          mem, "{:.1f}")]
     if guard:
-        panels.append(("Memory suggestions breaking the\nlatency budget / 100 req, lower is better",
-                       lambda r: r.get("memory_first_blocked_per_100req"), mem, "{:.1f}"))
+        srep = json.load(open(os.path.join(SCEN, "stress", "stress_report.json")))
+        srep["similar_types"] = list(srep["similar_types"])
+        panels = [panels[0],
+                  ("Memory precision, blocked suggestion\n= miss (post-hoc), higher is better",
+                   lambda r: flatten(r, [], srep).get("memory_precision_incl_blocked"),
+                   mem, "{:.2f}"),
+                  ("Same, similar new types only\n(post-hoc), higher is better",
+                   lambda r: flatten(r, [], srep).get("prec_similar_incl_blocked"),
+                   mem, "{:.2f}"),
+                  ("Memory suggestions breaking the\nlatency budget / 100 req, lower is better",
+                   lambda r: r.get("memory_first_blocked_per_100req"), mem, "{:.1f}"),
+                  panels[1]]
     panels += [
         ("LLM reaches / 100 req\nlower is better",
          lambda r: r.get("llm_reach_per_100req"),
@@ -590,7 +652,12 @@ def fig_memory_comparison(base, runs, seeds, guard=False):
          ["no_memory", "flat_memory", "graph_memory"], "{:.3f}")]
     lab = {"no_memory": "No\nmemory", "flat_memory": "Flat\nmemory",
            "graph_memory": "Graph\nmemory"}
-    fig, axes = plt.subplots(1, len(panels), figsize=(3.0 * len(panels), 3.4))
+    if len(panels) > 5:                      # guard run: two rows of four
+        fig, axes = plt.subplots(2, 4, figsize=(12, 7.0))
+        axes = axes.ravel()
+        axes[-1].axis("off")
+    else:
+        fig, axes = plt.subplots(1, len(panels), figsize=(3.0 * len(panels), 3.4))
     jit = (np.arange(len(seeds)) - (len(seeds) - 1) / 2) * 0.012
     for a, (title, f, systems, fm) in zip(axes, panels):
         V = {sy: np.array([f(runs[(sy, s)]) if (sy, s) in runs and
@@ -618,7 +685,7 @@ def fig_memory_comparison(base, runs, seeds, guard=False):
     fig.text(0.01, 0.01, f"Dots: {len(seeds)} seeds (grey lines join the same seed). "
              "Large marker: mean \u00b1 95% CI. No memory makes no memory suggestions.",
              fontsize=7.5, color=INK2)
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.tight_layout(rect=(0, 0.05 if len(panels) <= 5 else 0.03, 1, 1))
     fig.savefig(os.path.join(base, "fig4_memory_comparison.png"), dpi=200)
     plt.close(fig)
 
