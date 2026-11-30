@@ -117,7 +117,7 @@ class ProceduralStore:
 class GlobalOrchestrationAgent:
     def __init__(s, lib, slm, llm, topo, semantic, solve_placement,
                  memory="flat", graph_weights=None, type_sims=None,
-                 rtt_in_prompt=False, digest_rtt_aware=False):
+                 rtt_in_prompt=False, digest_rtt_aware=False, sla_guard=False):
         assert memory in ("flat", "graph", "none"), memory
         s.lib, s.slm, s.llm, s.topo = lib, slm, llm, topo
         s.semantic = semantic
@@ -135,6 +135,7 @@ class GlobalOrchestrationAgent:
         s.metrics = defaultdict(int)
         s.trace = defaultdict(int)  # graph decision trace: what decided
         s.mem_first_by_type = defaultdict(lambda: [0, 0])  # st -> [tries, ok]
+        s.mem_first_blocked_by_type = defaultdict(int)     # SLA guard only
         s.zone_ids = [z["zone_id"] for z in topo["zones"]]
         # Stress, Option B: every condition's zone-choice prompt carries the
         # origin's RTT row. Off for W-ref (the earlier study's prompt).
@@ -143,6 +144,12 @@ class GlobalOrchestrationAgent:
         # from the origin would break the request's latency budget (same
         # for every condition). Off for W-ref (the earlier study's scan).
         s.digest_rtt_aware = digest_rtt_aware
+        # Stress-guard option: no cross-zone placement step (memory fast
+        # path, LLM zone and its fallback, preemption, degradation) may use
+        # a zone whose RTT from the origin breaks the request's latency
+        # budget; such requests end unresolved (rejected) instead. Same for
+        # every condition. Off for W-ref and the first Stress run.
+        s.sla_guard = sla_guard
         s.intra_ms = float(topo.get("intra_zone_ms", 1.0))
         s.rtt = {}
         for key, ms in topo["inter_zone_rtt_ms"].items():
@@ -169,11 +176,25 @@ class GlobalOrchestrationAgent:
         if s.gm is None:
             s.epi.record(st, req["origin_zone"], False, t)
 
-    def _breaks_budget(s, req, zone):
-        if not s.digest_rtt_aware or req.get("latency_ms") is None:
+    def _out_of_budget(s, req, zone):
+        if req.get("latency_ms") is None:
             return False
         rtt = 0.0 if zone == req["origin_zone"] else s.rtt.get((req["origin_zone"], zone), 0.0)
         return s.intra_ms + rtt > req["latency_ms"]
+
+    def _breaks_budget(s, req, zone):
+        return s.digest_rtt_aware and s._out_of_budget(req, zone)
+
+    def _guard_blocks(s, req, zone):
+        return s.sla_guard and s._out_of_budget(req, zone)
+
+    def _mem_blocked(s, first, st=None):
+        """SLA guard: memory suggested a zone that breaks the budget, so
+        it is skipped. Counted apart from tried suggestions."""
+        s.metrics["mem_blocked"] += 1
+        if first:
+            s.metrics["mem_first_blocked"] += 1
+            s.mem_first_blocked_by_type[st] += 1
 
     def _mem_try(s, first, ok, st=None):
         """Instrumentation only: memory precision / hit rate, also per
@@ -300,7 +321,13 @@ class GlobalOrchestrationAgent:
         lookup). Returns (node_id or None, ranked candidates)."""
         ranked = s.gm.rank(st, req["origin_zone"], t, s.digest_cache, req["cpu_req"])
         first = True
-        for c in [c for c in ranked if s.gm.confident(c)][:MAX_XZ_CAND]:
+        cands = []
+        for i, c in enumerate([c for c in ranked if s.gm.confident(c)]):
+            if s._guard_blocks(req, c["zone"]):
+                s._mem_blocked(i == 0, st)   # i == 0: memory's top suggestion
+                continue
+            cands.append(c)
+        for c in cands[:MAX_XZ_CAND]:
             nid = s._try_zone(req, prof, c["zone"], tables)
             s._mem_try(first, nid is not None, st)
             first = False
@@ -326,9 +353,13 @@ class GlobalOrchestrationAgent:
                     s._log(t, st, "graph")
                     return nid, "graph"
             else:
-                first = True
+                first, top = True, True   # top: memory's first suggestion
                 zone, cnt, frac = s.epi.best_zone(st)
-                if zone and cnt >= 3:
+                if zone and cnt >= 3 and s._guard_blocks(req, zone):
+                    s._mem_blocked(top, st)
+                    top = False
+                elif zone and cnt >= 3:
+                    top = False
                     d = s.digest_cache.get(zone)
                     if d and d["top_cpu_free"] >= req["cpu_req"]:
                         nid = s._try_zone(req, prof, zone, tables)
@@ -339,7 +370,9 @@ class GlobalOrchestrationAgent:
                             s._log(t, st, "episodic")
                             return nid, "episodic"
                 rule = s.proc.match(st)
-                if rule:
+                if rule and s._guard_blocks(req, rule["action"]["prefer_zone"]):
+                    s._mem_blocked(top, st)
+                elif rule:
                     nid = s._try_zone(req, prof, rule["action"]["prefer_zone"], tables)
                     s._mem_try(first, nid is not None, st)
                     if nid:
@@ -392,6 +425,12 @@ class GlobalOrchestrationAgent:
         order = ([tz] if tz in s.zone_ids else []) + sorted(
             s.zone_ids, key=lambda z: -s.digest_cache.get(z, {})
             .get("top_cpu_free", 0))
+        blocked = []
+        if s.sla_guard:
+            if tz in s.zone_ids and s._out_of_budget(req, tz):
+                s.metrics["llm_pick_blocked"] += 1
+            blocked = [z for z in dict.fromkeys(order) if s._out_of_budget(req, z)]
+            order = [z for z in order if z not in blocked]
         for zid in dict.fromkeys(order):
             nid = s._try_zone(req, prof, zid, tables)
             if nid:
@@ -417,6 +456,9 @@ class GlobalOrchestrationAgent:
                     s._remember(req, st, zid, True, t)
                     s._log(t, st, "llm_degraded")
                     return nid, "llm_degraded"
+        if any(s._try_zone(req, prof, z, tables) for z in blocked):
+            # rejected by the guard although an out-of-budget zone had room
+            s.metrics["guard_rejects"] += 1
         s._remember_unresolved(req, st, t)
         s._log(t, st, "llm_unresolved")
         return None, "llm_unresolved"

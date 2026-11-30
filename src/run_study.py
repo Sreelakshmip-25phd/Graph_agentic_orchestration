@@ -18,6 +18,9 @@ Workloads (--workload)
   wref    the earlier study's workload (STUDY.md); results/ (default)
   stress  STUDY_STRESS.md: regional RTT, 5 failures, moving hotspot, new
           types; RTT row in every condition's prompt; results_stress/
+  stress_guard  Stress + SLA guard (no cross-zone placement that breaks the
+          latency budget); eval only, reuses results_stress/tune weights
+          and the Stress LLM caches; results_stress_guard/
 
 Usage
   python src/run_study.py --stage tune
@@ -52,6 +55,13 @@ WORKLOAD = {
                    digest_rtt_aware=os.environ.get("STRESS_DIGEST_RTT", "1") == "1",
                    adapt_window_s=900.0),
 }
+# Stress with the SLA guard (STUDY_STRESS.md, "SLA guard"): same scenario,
+# workloads, prompts and LLM caches as "stress", tuned weights reused from
+# results_stress/tune; only the guard is added.
+WORKLOAD["stress_guard"] = dict(WORKLOAD["stress"], digest_rtt_aware=True,
+                                sla_guard=True, results=RESULTS + "_stress_guard",
+                                weights_from=os.path.join(RESULTS + "_stress", "tune",
+                                                          "chosen_weights.json"))
 from evaluator import Simulation, load_workload
 from goa_agent import GlobalOrchestrationAgent
 from graph_memory import WEIGHT_SETTINGS, type_similarity
@@ -140,7 +150,8 @@ def run_one(ctx, memory, weights, slm, goa, workload_path, out_path, meta):
                                     memory=memory, graph_weights=weights,
                                     type_sims=ctx["type_sims"],
                                     rtt_in_prompt=ctx["W"]["rtt_in_prompt"],
-                                    digest_rtt_aware=ctx["W"]["digest_rtt_aware"])
+                                    digest_rtt_aware=ctx["W"]["digest_rtt_aware"],
+                                    sla_guard=ctx["W"].get("sla_guard", False))
     c0, tok0 = goa.calls, goa.tokens
     t0 = time.time()
     r = Simulation(ctx["topo"], reqs, events, orch, ctx["required_fields"],
@@ -168,6 +179,16 @@ def run_one(ctx, memory, weights, slm, goa, workload_path, out_path, meta):
         "wasted_memory_attempts_per_100req": (
             round(100 * (m["mem_attempts"] - m["mem_success"]) / n, 2)
             if memory != "none" else None),
+        # SLA guard: memory suggestions skipped for breaking the budget
+        "memory_first_blocked_per_100req": (round(100 * m["mem_first_blocked"] / n, 2)
+                                            if memory != "none" else None),
+        "memory_blocked_share": (
+            round(m["mem_first_blocked"] / (m["mem_first_blocked"] + m["mem_first_attempts"]), 3)
+            if memory != "none" and (m["mem_first_blocked"] + m["mem_first_attempts"]) else
+            (0.0 if memory != "none" else None)),
+        "llm_pick_blocked_per_100req": round(100 * m["llm_pick_blocked"] / n, 2),
+        "guard_rejects_per_100req": round(100 * m["guard_rejects"] / n, 2),
+        "memory_blocked_by_type": dict(sorted(orch.mem_first_blocked_by_type.items())),
         "memory_precision_by_type": {
             st: {"first_tries": a, "ok": b, "precision": round(b / a, 3) if a else None}
             for st, (a, b) in sorted(orch.mem_first_by_type.items())},
@@ -186,6 +207,12 @@ def run_one(ctx, memory, weights, slm, goa, workload_path, out_path, meta):
     })
     with open(out_path, "w") as f:
         json.dump(r, f, indent=1, default=str)
+    if orch.gm is not None:
+        # the learned graph itself, for fig5 (draw_graph.py)
+        gdir = os.path.join(os.path.dirname(out_path), "graphs")
+        os.makedirs(gdir, exist_ok=True)
+        with open(os.path.join(gdir, os.path.basename(out_path)), "w") as f:
+            json.dump(orch.gm.export(), f, indent=0)
     slm.flush()
     goa.flush()
     return r
@@ -230,8 +257,11 @@ def main():
     os.makedirs(root, exist_ok=True)
     meta = {"model": model, "workload_set": args.workload,
             "rtt_in_prompt": W["rtt_in_prompt"],
-            "digest_rtt_aware": W["digest_rtt_aware"]}
+            "digest_rtt_aware": W["digest_rtt_aware"],
+            "sla_guard": W.get("sla_guard", False)}
 
+    if args.stage == "tune" and W.get("weights_from"):
+        sys.exit(f"--workload {args.workload} has no tune stage; it uses {W['weights_from']}")
     if args.stage == "tune":
         seeds = args.seeds or DEV_SEEDS
         jobs = [(name, w) for name, w in WEIGHT_SETTINGS.items()]
@@ -283,8 +313,8 @@ def main():
         return
 
     # eval
-    cw = os.path.join(res, "dryrun" if args.dry_run else "", "tune",
-                      "chosen_weights.json")
+    cw = W.get("weights_from") or os.path.join(
+        res, "dryrun" if args.dry_run else "", "tune", "chosen_weights.json")
     if "graph_memory" in args.systems:
         if os.path.exists(cw):
             weights = json.load(open(cw))["weights"]
@@ -314,7 +344,8 @@ def main():
                   f"C={r['acceptance_per_phase'].get('C')} "
                   f"reach/100={r['llm_reach_per_100req']} "
                   f"mem_prec={r['memory_precision_first']} "
-                  f"SLA={r['sla_violation_rate']} ({r['wall_s']}s)")
+                  f"SLA={r['sla_violation_rate']} "
+                  f"AR_SLA={r['acceptance_sla_compliant']} ({r['wall_s']}s)")
     print("done")
 
 

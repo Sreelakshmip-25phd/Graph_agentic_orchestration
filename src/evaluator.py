@@ -382,6 +382,8 @@ class Simulation:
             "acceptance_per_phase": {p: round(v[0] / max(sum(v), 1), 3)
                                      for p, v in sorted(per_phase.items())},
             "sla_violation_rate": round(sla_viol / sla_n, 4) if sla_n else 0.0,
+            # accepted AND within the latency budget, over all requests
+            "acceptance_sla_compliant": round((placed - sla_viol) / n, 4),
             "replanned": replanned,
             "migrations": migrations,
             "preemption_events": preemption_events,

@@ -281,3 +281,72 @@ W-ref behaviour is unchanged: with both switches off, the W-ref dry run on seed 
 gives the same numbers as before (flat 0.86 / 31.3 reaches / precision 0.432,
 graph 0.865 / 31.4 / 0.943), and re-analysing the committed W-ref results gives
 the same gates.
+
+## SLA guard (post-hoc; written before the guard run)
+
+Added **after** the Stress results existed, so it is reported as a deviation
+and as a second Stress run (`results_stress_guard/`); `results_stress/` is kept
+unchanged and reported as the run without the guard.
+
+**Why.** In the Stress run, 83–87% of placements on the LLM path broke their
+latency budget. The cause is the escalation chain inherited from the earlier
+study, not the LLM or the memory: after the LLM names a zone, the chain tries
+that zone and then *every* zone ordered by free CPU, and the preemption and
+degradation steps loop over every zone too, none of them checking RTT. The
+memory fast paths (graph and flat) also had no hard budget check. On W-ref
+(RTT ≤ 9 ms, tightest budget 30 ms) this could never matter; on Stress
+(RTT up to 77 ms, teleop 25 ms) it did. The earlier design's reject outcome
+(`llm_unresolved`) is unchanged; it was simply reached only when no zone
+anywhere had room.
+
+**Change (`sla_guard`, Stress-guard only, same for every condition).** No
+cross-zone placement step may use a zone whose intra-zone 1 ms + RTT from the
+origin exceeds the request's `latency_ms`: memory suggestions (graph and flat),
+the LLM's zone, the fallback order, preemption and degradation all skip such
+zones; replans go through the same chain. A request with no zone inside its
+budget ends `llm_unresolved` (rejected). Prompts are unchanged, so the Stress
+LLM caches are reused. Tuning is not repeated: the weights chosen for Stress
+(`results_stress/tune/chosen_weights.json`, `history`) are used.
+
+**New metrics**
+- SLA-compliant acceptance: requests accepted within their latency budget / all requests (the main outcome)
+- Blocked memory suggestions / 100 req and share of memory suggestions blocked: memory's top
+  suggestion broke the budget (graph keys routes by origin zone and knows RTT; flat keys by type only)
+- Blocked LLM zone picks / 100 req: the LLM itself named a zone outside the budget
+- Guard rejects / 100 req: rejected although an out-of-budget zone had room
+
+Memory precision keeps its definition (first *tried* suggestion); blocked
+suggestions are counted separately, not as tries.
+
+**Checks R1–R8 (`results_stress_guard/gates.json`).** Significance for R3–R7
+uses Holm over a **primary family** fixed here, per comparison:
+graph − flat: memory precision, precision on similar new types, wasted
+attempts, blocked suggestions, SLA-compliant acceptance; graph − none and
+flat − none: SLA-compliant acceptance, LLM reach. This family was chosen after
+seeing that S6 missed under Holm across all 18 Stress metrics; `paired_stats.csv`
+still reports Holm across all metrics, and both are reported.
+
+| Check | Pass condition |
+|---|---|
+| R1 | no SLA violations on new placements, every condition (sanity check of the guard) |
+| R2 | graph − flat SLA-compliant acceptance: lower 95% bound > −0.01 |
+| R3 | graph > none and flat > none on SLA-compliant acceptance (primary Holm p < 0.05) |
+| R4 | graph > flat on memory precision |
+| R5 | graph < flat on blocked memory suggestions / 100 req |
+| R6 | graph > flat on memory precision for the similar new types |
+| R7 | graph < flat on wasted memory attempts / 100 req |
+| R8 | graph prompt tokens at most 25% above flat |
+
+**Dry run (no LLM, seeds 0–2), for orientation only.** No SLA violations in
+any condition. Blocked memory suggestions: flat 3.5 / 100 requests (about one
+in five of its top suggestions), graph 0. Memory precision flat 0.47, graph
+0.79. SLA-compliant acceptance none 0.869, flat 0.866, graph 0.874; on seed 0
+the guard raised it from 0.83 to 0.86 for every condition. With the guard off,
+W-ref and Stress dry runs on seed 0 give exactly the same numbers as before.
+
+**Figures added (all workloads).** `fig4_memory_comparison.png`: per-seed
+comparison of the conditions on memory precision, wasted attempts, (guard:
+blocked suggestions), LLM reach and SLA-compliant acceptance.
+`fig5_graph_memory.png` (guard run): the graph learned by graph memory on the
+first evaluation seed, drawn from the saved graph
+(`eval/graphs/graph_memory_seed<n>.json`, written by every graph-memory run).

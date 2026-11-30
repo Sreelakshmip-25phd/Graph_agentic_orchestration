@@ -5,6 +5,7 @@ data_foundation/
 llm_cache/
 results/dryrun/
 results_stress/dryrun/
+results_stress_guard/dryrun/
 *.log
 
 # local LLM weights

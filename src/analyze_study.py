@@ -13,7 +13,12 @@ Stress (--workload stress) writes the same files into results_stress/,
 with the Stress metrics and gates S1-S8 (STUDY_STRESS.md) instead of
 G1-G5, plus path_breakdown.csv.
 
-Usage: python src/analyze_study.py [--workload wref|stress] [--dry-run]
+Stress with the SLA guard (--workload stress_guard) writes into
+results_stress_guard/: Stress metrics plus the guard metrics, gates R1-R8
+(STUDY_STRESS.md, "SLA guard") and fig5_graph_memory.png (draw_graph.py).
+Every workload also gets fig4_memory_comparison.png.
+
+Usage: python src/analyze_study.py [--workload wref|stress|stress_guard] [--dry-run]
 """
 import argparse
 import csv
@@ -67,6 +72,26 @@ STRESS_METRICS = [m for m in METRICS if m[0] != "ar_drop_after_failure"] + [
     ("prec_similar_types", "Memory precision, similar new types", "B", True),
     ("prec_control_type", "Memory precision, control type", "B", True),
 ]
+# Stress with the SLA guard: Stress metrics plus the guard's own
+GUARD_METRICS = STRESS_METRICS + [
+    ("acceptance_sla_compliant", "SLA-compliant acceptance", "A", True),
+    ("guard_rejects_per_100req", "Guard rejects / 100 req", "A", False),
+    ("memory_first_blocked_per_100req", "Blocked memory suggestions / 100 req", "B", False),
+    ("memory_blocked_share", "Share of memory suggestions blocked", "B", False),
+    ("llm_pick_blocked_per_100req", "Blocked LLM zone picks / 100 req", "C", False),
+]
+# R gates: Holm over this primary family per comparison (fixed before the
+# guard run; STUDY_STRESS.md). paired_stats.csv keeps Holm over all metrics.
+GUARD_PRIMARY = {
+    ("graph_memory", "flat_memory"): ["memory_precision_first", "prec_similar_types",
+                                      "wasted_memory_attempts_per_100req",
+                                      "memory_first_blocked_per_100req",
+                                      "acceptance_sla_compliant"],
+    ("graph_memory", "no_memory"): ["acceptance_sla_compliant", "llm_reach_per_100req"],
+    ("flat_memory", "no_memory"): ["acceptance_sla_compliant", "llm_reach_per_100req"],
+}
+RESULT_DIR = {"wref": RESULTS, "stress": RESULTS + "_stress",
+              "stress_guard": RESULTS + "_stress_guard"}
 PATHS = ["local", "graph", "episodic", "procedural", "digest", "llm",
          "preempt", "preempt_local", "llm_degraded", "llm_unresolved"]
 GROUP = {"A": "A. Task outcome", "B": "B. How memory helped", "C": "C. Memory cost"}
@@ -145,10 +170,11 @@ def main():
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--workload", choices=["wref", "stress"], default="wref")
+    ap.add_argument("--workload", choices=list(RESULT_DIR), default="wref")
     args = ap.parse_args()
-    stress = args.workload == "stress"
-    res = RESULTS + "_stress" if stress else RESULTS
+    stress = args.workload in ("stress", "stress_guard")
+    guard = args.workload == "stress_guard"
+    res = RESULT_DIR[args.workload]
     base = os.path.join(res, "dryrun") if args.dry_run else res
     runs = load(os.path.join(base, "eval"))
     if not runs:
@@ -159,7 +185,7 @@ def main():
     if stress:
         srep = json.load(open(os.path.join(SCEN, "stress", "stress_report.json")))
         srep["similar_types"] = list(srep["similar_types"])
-        METRICS = STRESS_METRICS
+        METRICS = GUARD_METRICS if guard else STRESS_METRICS
     flat = {k: flatten(v, METRICS, srep) for k, v in runs.items()}
     model = sorted({v.get("model") for v in runs.values()})
     print(f"runs: {len(runs)} | seeds: {seeds} | model: {model}")
@@ -261,14 +287,25 @@ def main():
         return float(np.mean(v)) if v else None
 
     if stress:
-        g = stress_gates(pr, mean)
+        extra = {}
+        if guard:
+            g, extra = guard_gates(pr, mean, flat, seeds)
+        else:
+            g = stress_gates(pr, mean)
         path_breakdown(base, runs, seeds)
-        json.dump({"model": model, "seeds": seeds, "gates": g,
+        json.dump({"model": model, "seeds": seeds, "gates": g, **extra,
                    "scipy": __import__("scipy").__version__,
                    "definitions": "see STUDY_STRESS.md"},
                   open(os.path.join(base, "gates.json"), "w"), indent=1)
         print(json.dumps(g, indent=1))
         figures(base, runs, flat, seeds, paired)
+        fig_memory_comparison(base, runs, seeds, guard)
+        if guard:
+            import draw_graph
+            gp = os.path.join(base, "eval", "graphs", f"graph_memory_seed{seeds[0]}.json")
+            if os.path.exists(gp):
+                draw_graph.draw(gp, os.path.join(base, "fig5_graph_memory.png"),
+                                os.path.join(SCEN, "stress"))
         print(f"outputs written to {base}")
         return
 
@@ -298,6 +335,7 @@ def main():
     print(json.dumps(g, indent=1))
 
     figures(base, runs, flat, seeds, paired)
+    fig_memory_comparison(base, runs, seeds, False)
     print(f"outputs written to {base}")
 
 
@@ -331,6 +369,49 @@ def stress_gates(pr, mean):
     g["S8_graph_prompt_overhead_at_most_25pct"] = (
         None if not tg or not tf else tg / tf - 1 <= 0.25)
     return g
+
+
+def guard_gates(pr, mean, flat, seeds):
+    """STUDY_STRESS.md, "SLA guard": checks R1-R8. Significance uses Holm
+    over the primary family GUARD_PRIMARY of each comparison."""
+    prim = {}
+    for (a, b), keys in GUARD_PRIMARY.items():
+        rs = [pr(a, b, k) for k in keys]
+        ps = holm([r["p_wilcoxon"] if r else None for r in rs])
+        for k, r, p in zip(keys, rs, ps):
+            if r is not None:
+                prim[(a, b, k)] = {"mean_diff": round(r["mean_diff"], 4),
+                                   "ci95": round(r["ci95"], 4) if r["ci95"] is not None else None,
+                                   "p_wilcoxon": r["p_wilcoxon"], "p_holm_primary": p}
+
+    def sig(a, b, k, sign):
+        r = prim.get((a, b, k))
+        return None if r is None or r["p_holm_primary"] is None else bool(
+            r["p_holm_primary"] < 0.05 and np.sign(r["mean_diff"]) == sign)
+    g = {}
+    v = [mean(sysn, "sla_violation_rate") for sysn in SYSTEMS]
+    g["R1_no_sla_violations_on_new_placements"] = (None if None in v
+                                                   else all(x == 0 for x in v))
+    r = pr("graph_memory", "flat_memory", "acceptance_sla_compliant")
+    g["R2_graph_sla_compliant_acceptance_not_worse_than_flat"] = (
+        None if r is None or r["ci95"] is None else r["mean_diff"] - r["ci95"] > -0.01)
+    ok = [sig(a, "no_memory", "acceptance_sla_compliant", 1)
+          for a in ("graph_memory", "flat_memory")]
+    g["R3_memory_raises_sla_compliant_acceptance"] = None if None in ok else all(ok)
+    g["R4_graph_memory_precision_higher"] = sig("graph_memory", "flat_memory",
+                                                "memory_precision_first", 1)
+    g["R5_graph_fewer_blocked_memory_suggestions"] = sig(
+        "graph_memory", "flat_memory", "memory_first_blocked_per_100req", -1)
+    g["R6_graph_more_precise_on_similar_new_types"] = sig(
+        "graph_memory", "flat_memory", "prec_similar_types", 1)
+    g["R7_graph_fewer_wasted_attempts"] = sig(
+        "graph_memory", "flat_memory", "wasted_memory_attempts_per_100req", -1)
+    tg, tf = mean("graph_memory", "llm_prompt_tokens_per_100req"), \
+        mean("flat_memory", "llm_prompt_tokens_per_100req")
+    g["R8_graph_prompt_overhead_at_most_25pct"] = (
+        None if not tg or not tf else tg / tf - 1 <= 0.25)
+    extra = {"primary_family": {f"{a} - {b}: {k}": v for (a, b, k), v in prim.items()}}
+    return g, extra
 
 
 def path_breakdown(base, runs, seeds):
@@ -470,6 +551,76 @@ def figures(base, runs, flat, seeds, paired):
         fig.tight_layout()
         fig.savefig(os.path.join(base, "fig3_decision_trace.png"), dpi=200)
         plt.close(fig)
+
+
+
+def _sla_compliant(r):
+    if r.get("acceptance_sla_compliant") is not None:
+        return r["acceptance_sla_compliant"]
+    # results written before the field existed: accepted minus new
+    # placements that broke their budget (W-ref has none)
+    bad = sum(v["violations"] for k, v in r.get("sla_violations_by_path", {}).items()
+              if k != "replan_or_migration")
+    return r["acceptance_overall"] - bad / r["n_requests"]
+
+
+def fig_memory_comparison(base, runs, seeds, guard=False):
+    """fig4: per-seed comparison of the memory conditions on the metrics
+    where they differ. Dots = seeds (grey lines join one seed), marker =
+    mean +- 95% CI."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    mem = ["flat_memory", "graph_memory"]
+    panels = [
+        ("Memory precision (first try)\nhigher is better",
+         lambda r: r.get("memory_precision_first"), mem, "{:.2f}"),
+        ("Wasted memory attempts / 100 req\nlower is better",
+         lambda r: 100 * (r["counters"].get("mem_attempts", 0)
+                          - r["counters"].get("mem_success", 0)) / r["n_requests"],
+         mem, "{:.1f}")]
+    if guard:
+        panels.append(("Memory suggestions breaking the\nlatency budget / 100 req, lower is better",
+                       lambda r: r.get("memory_first_blocked_per_100req"), mem, "{:.1f}"))
+    panels += [
+        ("LLM reaches / 100 req\nlower is better",
+         lambda r: r.get("llm_reach_per_100req"),
+         ["no_memory", "flat_memory", "graph_memory"], "{:.1f}"),
+        ("SLA-compliant acceptance\nhigher is better", _sla_compliant,
+         ["no_memory", "flat_memory", "graph_memory"], "{:.3f}")]
+    lab = {"no_memory": "No\nmemory", "flat_memory": "Flat\nmemory",
+           "graph_memory": "Graph\nmemory"}
+    fig, axes = plt.subplots(1, len(panels), figsize=(3.0 * len(panels), 3.4))
+    jit = (np.arange(len(seeds)) - (len(seeds) - 1) / 2) * 0.012
+    for a, (title, f, systems, fm) in zip(axes, panels):
+        V = {sy: np.array([f(runs[(sy, s)]) if (sy, s) in runs and
+                           f(runs[(sy, s)]) is not None else np.nan for s in seeds],
+                          dtype=float) for sy in systems}
+        xs = np.arange(len(systems))
+        for i in range(len(seeds)):
+            a.plot(xs + jit[i], [V[sy][i] for sy in systems], color=GRID, lw=1, zorder=1)
+        for x, sy in zip(xs, systems):
+            v = V[sy][~np.isnan(V[sy])]
+            if not len(v):
+                continue
+            a.scatter(x + jit, V[sy], s=14, color=COLOR[sy], alpha=.55, lw=0, zorder=2)
+            m, h = ci95(list(v))
+            a.errorbar(x + 0.22, m, yerr=h or 0, fmt="o", color=COLOR[sy], ms=6,
+                       capsize=3, lw=2, zorder=3, mec="white", mew=1.2)
+            a.text(x + 0.3, m, fm.format(m), va="center", fontsize=8, color=INK)
+        a.set_xticks(xs)
+        a.set_xticklabels([lab[sy] for sy in systems])
+        a.set_xlim(-0.4, len(systems) - 0.35)
+        a.grid(axis="y", color=GRID, lw=.8)
+        a.set_axisbelow(True)
+        _style(a)
+        a.set_title(title, fontsize=9, color=INK, loc="left")
+    fig.text(0.01, 0.01, f"Dots: {len(seeds)} seeds (grey lines join the same seed). "
+             "Large marker: mean \u00b1 95% CI. No memory makes no memory suggestions.",
+             fontsize=7.5, color=INK2)
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(os.path.join(base, "fig4_memory_comparison.png"), dpi=200)
+    plt.close(fig)
 
 
 if __name__ == "__main__":

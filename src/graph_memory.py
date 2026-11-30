@@ -299,6 +299,16 @@ class GraphMemory:
                     x[1] += b
         return tot
 
+    def export(s):
+        """The whole graph as plain JSON (node ids joined with ':'), saved
+        after each graph-memory run for fig5. ROUTED_TO s/f are the
+        time-decayed success/failure counts at the end of the run."""
+        nid = lambda n: ":".join(str(x) for x in n)
+        nodes = [{"id": nid(n), "kind": n[0], **{k: v for k, v in d.items() if k != "kind"}}
+                 for n, d in s.g.nodes(data=True)]
+        edges = [{"src": nid(u), "dst": nid(v), **d} for u, v, d in s.g.edges(data=True)]
+        return {"nodes": nodes, "edges": edges, "size": s.size()}
+
     def size(s):
         rels = {}
         for _, _, e in s.g.edges(data=True):

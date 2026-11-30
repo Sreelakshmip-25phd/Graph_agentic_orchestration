@@ -84,6 +84,26 @@ python3 src/analyze_study.py --workload stress
 - Run `analyze_study.py` on one machine only: Wilcoxon p-values with ties
   differ between scipy versions; `gates.json` records the version.
 
+### Stress with the SLA guard
+
+Same Stress workload; no cross-zone placement may break the request's
+latency budget (requests with no zone inside their budget are rejected).
+Eval only: it reuses the Stress tuned weights and LLM caches
+(STUDY_STRESS.md, "SLA guard").
+
+```bash
+python3 src/run_study.py --workload stress_guard --stage eval
+python3 src/analyze_study.py --workload stress_guard
+```
+
+Results go to `results_stress_guard/`: gates R1–R8, `fig4_memory_comparison.png`,
+and `fig5_graph_memory.png` drawn from the saved graph
+(`eval/graphs/graph_memory_seed0.json`; redraw with
+`python3 src/draw_graph.py <graph.json> <out.png>`). Re-running
+`analyze_study.py --workload wref` and `--workload stress` adds
+`fig4_memory_comparison.png` to those folders and leaves their other outputs
+unchanged.
+
 ## Outputs (`results/`)
 
 | File | Contents |
