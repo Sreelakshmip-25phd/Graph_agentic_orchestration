@@ -80,6 +80,18 @@
    "p_holm_primary": 0.00390625
   }
  },
+ "posthoc": {
+  "graph_memory - flat_memory: memory_precision_incl_blocked": {
+   "mean_diff": 0.3534,
+   "ci95": 0.0719,
+   "p_wilcoxon": 0.002
+  },
+  "graph_memory - flat_memory: prec_similar_incl_blocked": {
+   "mean_diff": 0.4969,
+   "ci95": 0.1216,
+   "p_wilcoxon": 0.002
+  }
+ },
  "scipy": "1.15.3",
  "definitions": "see STUDY_STRESS.md"
 }

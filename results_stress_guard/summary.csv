@@ -76,3 +76,7 @@ B. How memory helped,Share of memory suggestions blocked,flat_memory,10,0.2025,0
 C. Memory cost,Blocked LLM zone picks / 100 req,graph_memory,10,0.45,0.2745
 C. Memory cost,Blocked LLM zone picks / 100 req,flat_memory,10,0.29,0.2036
 C. Memory cost,Blocked LLM zone picks / 100 req,no_memory,10,0.35,0.1441
+B. How memory helped,"Memory precision, blocked suggestion = miss (post-hoc)",graph_memory,10,0.7361,0.0615
+B. How memory helped,"Memory precision, blocked suggestion = miss (post-hoc)",flat_memory,10,0.3826,0.0389
+B. How memory helped,"Memory precision, similar new types, blocked = miss (post-hoc)",graph_memory,10,0.6864,0.1065
+B. How memory helped,"Memory precision, similar new types, blocked = miss (post-hoc)",flat_memory,10,0.1896,0.0647
