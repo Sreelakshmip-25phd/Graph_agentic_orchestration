@@ -760,7 +760,7 @@ def figures(profile, runs, systems, seeds):
               ("llm_per_escalation", "LLM calls per escalation")]
     rows_def = [("full vs ablations", ["full"] + [s for s in ABLATIONS if s in systems]),
                 ("full vs baselines", ["full"] + [s for s in BASELINES if s in systems])]
-    rows_def = [(t, m) for t, m in rows_def if len(m) > 1]
+    rows_def = [(t, m) for t, m in rows_def if len(m) > 1] or [("full", ["full"])]  # e.g. --systems full_graph,full
     fig, axes = plt.subplots(len(rows_def), 4, figsize=(22, 4.4 * len(rows_def)), squeeze=False)
     for ri, (title, members) in enumerate(rows_def):
         for si, s in enumerate(members):
