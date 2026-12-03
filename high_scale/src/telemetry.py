@@ -94,6 +94,13 @@ class RequestRecord:
     llm_verified: Optional[bool] = None            # its proposal passed the capacity check
     llm_retries: int = 0
     fallback_used: bool = False
+    # --- memory step's own cost (instrumentation only; logs written before
+    # this was added load with the defaults and have meta mem_cost_logged unset)
+    mem_consulted: bool = False
+    mem_lookup_ms: float = 0.0                     # memory / graph query time
+    mem_tries: int = 0                             # suggestions tried on the cluster
+    mem_failed: int = 0                            # ... that did not fit
+    mem_overhead_ms: float = 0.0                   # lookup + latency of failed tries
     zone_final: Optional[str] = None
     node_final: Optional[str] = None
     cross_zone: bool = False

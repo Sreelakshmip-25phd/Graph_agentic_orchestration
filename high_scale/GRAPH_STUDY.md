@@ -137,3 +137,57 @@ git commit -m "High-scale graph study results (medium, Qwen2.5-7B)"; git push
 
 `results/medium/runs/full_graph/seed<k>.graph.json.gz` holds the graph at the
 end of each run.
+
+## Extended metrics (added after the first medium run)
+
+All of them are computed from each run's event log by `src/metrics.py` and
+reported by `scripts/graph_study.py`:
+
+| question | where |
+|---|---|
+| task outcome vs flat and no memory | `summary.md` (accepted, completed, correct type, lost, escalated subset) |
+| by case type | `case_split.csv`: service-type group (core / introduced later / new), latency class, priority, case familiarity (repeat, rare, new origin, new type) |
+| by scale | `results/scale_study/` from `--scale quick,small,medium` (one row set per workload size) |
+| LLM calls, tokens, latency incl. p95 / p99 | `summary.md` (per request, per escalation, prompt tokens per LLM call, setup p95/p99 overall and for escalated requests) |
+| warm start as the memory fills | `warm_start.csv`, `fig_warm_start.png` (by escalations handled: 0-100, 100-300, ...), escalations / hours until warm |
+| acceptance as load rises | `load_split.csv`, `fig_acceptance_vs_load.png` (hourly-arrival quartile; cluster utilisation at arrival) |
+| cost of the memory and its net value | `net_value.csv` and the last table of `summary.md`: LLM calls, tokens and latency saved against no memory (and graph against flat) minus the memory's own cost (lookup, failed tries, extra prompt tokens, rule tokens, size) |
+
+Case familiarity and the arrival quartiles are defined on the workload only,
+so a request is in the same group for every system and the paired tests stay
+valid.
+
+**For the medium runs already done (no rerun, no GPU needed).** Everything
+above except the memory's per-request overhead (lookup time + failed tries)
+can be recomputed from the saved event logs:
+```powershell
+git pull
+```
+```powershell
+python src\evaluator.py --profile medium --systems graph_study --recompute-metrics
+```
+```powershell
+python scripts\graph_study.py --profile medium --exp1 <v2>\results\medium\runs
+```
+
+**The memory-overhead rows need a rerun** (they are logged per request only
+by the new code; the logging does not change any decision, checked on the
+smoke profile). With the model servers running as above:
+```powershell
+python main.py --profile medium --systems graph_study --force
+```
+
+**Scale.** Run the same three systems at other workload sizes, then compare
+(about 1/6 and 1/3 of the medium run time for quick and small):
+```powershell
+python main.py --profile quick --systems graph_study
+```
+```powershell
+python main.py --profile small --systems graph_study
+```
+```powershell
+python scripts\graph_study.py --scale quick,small,medium
+```
+
+Push the new outputs as before, plus `results/scale_study` and the other
+profiles' `seed*.metrics.json` if they were run.

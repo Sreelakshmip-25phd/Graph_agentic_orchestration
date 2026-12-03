@@ -210,6 +210,7 @@ class GlobalAgent:
         # system prompt of the LLM decision; the graph-memory agent extends it
         self.decide_sys = DECIDE_SYS
         self._mem_first = True
+        self._mem_rec, self._mem_mark = None, 0.0     # memory-cost instrumentation
 
     # --- cluster-state inputs -----------------------------------------------
     def on_digest_tick(self, t, digests):
@@ -240,6 +241,8 @@ class GlobalAgent:
         self.counters["escalations"] += 1
         if charge_hop:
             rec.add_latency("escalation", view.zone_to_global_ms(origin))
+        self._mem_rec = rec if hasattr(rec, "mem_lookup_ms") else None
+        self._mem_mark = rec.total_latency_ms if self._mem_rec is not None else 0.0
         key = CaseMemory.key(profile, demand, origin)
         local_only = allowed == [origin]
 
@@ -286,6 +289,7 @@ class GlobalAgent:
             return None
         cands, ms = measure(self.mem.candidates, key, allowed, t, MEMORY_CANDIDATES)
         rec.add_latency("decision", ms)
+        self._mem_start(rec, ms)
         self._mem_first = True
         for c in cands:
             zone, level = c["zone"], c.get("level", 1.0) or 1.0
@@ -329,10 +333,28 @@ class GlobalAgent:
                              action=action, level=lvl)
         return None
 
+    def _mem_start(self, rec, lookup_ms):
+        """Instrumentation only: the memory step's own cost on this request."""
+        if not hasattr(rec, "mem_lookup_ms"):          # scratch records (what-if solves)
+            self._mem_rec = None
+            return
+        rec.mem_consulted = True
+        rec.mem_lookup_ms += lookup_ms
+        rec.mem_overhead_ms += lookup_ms
+        self._mem_rec, self._mem_mark = rec, rec.total_latency_ms
+
     def _mem_try(self, ok):
         """Instrumentation only (no effect on decisions): precision of the
         memory's suggestions that were actually tried against the cluster.
-        'first' is the first suggestion tried in an escalation."""
+        'first' is the first suggestion tried in an escalation. A failed try's
+        latency (its probe round trips) is the memory's overhead."""
+        rec = getattr(self, "_mem_rec", None)
+        if rec is not None:
+            rec.mem_tries += 1
+            if not ok:
+                rec.mem_failed += 1
+                rec.mem_overhead_ms += rec.total_latency_ms - self._mem_mark
+            self._mem_mark = rec.total_latency_ms
         self.counters["mem_try"] += 1
         self.counters["mem_try_ok"] += int(ok)
         if self._mem_first:

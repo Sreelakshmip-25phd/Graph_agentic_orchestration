@@ -188,6 +188,7 @@ def simulate(ctx, name, wl, seed, cache_root=None):
     sim.run()
     sim.check_invariants()
     tel.meta = {
+        "mem_cost_logged": True,
         "system": name, "group": GROUP.get(name), "seed": seed, "profile": ctx.profile,
         "llm": "mock" if ctx.mock else "real",
         "slm_model": "mock" if ctx.mock else SLM_MODEL_LABEL,

@@ -28,7 +28,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-from scenario import PRIORITIES
+from scenario import PRIORITIES, SERVICE_TYPES, latency_class_of
 
 MEMORY_SOURCES = ("memory",)
 LLM_SOURCES = ("llm_fresh", "llm_cached_disk")
@@ -374,4 +374,251 @@ def compute(tel, n_bins=24):
                                for k in ("cache_entries", "memory_cases", "memory_rules",
                                          "slm_fresh", "llm_fresh", "slm_cached_disk",
                                          "llm_cached_disk")}}
+    _extended(tel, R, S, series, tables, edges, b, n_bins)
     return {"scalars": S, "series": series, "tables": tables}
+
+
+# ===========================================================================
+# Extended study metrics (graph vs flat vs no memory). Only adds keys; every
+# metric above is unchanged. All of it is computed from the event log, so
+# `main.py --recompute-metrics` adds it to finished runs without new model
+# calls. The memory-cost block needs logs written with mem_cost_logged.
+# ===========================================================================
+WARM_BUCKETS = ((0, 100), (100, 300), (300, 1000), (1000, 2000), (2000, None))
+UTIL_BANDS = ((0.0, 0.5, "lt50"), (0.5, 0.7, "50_70"), (0.7, 0.85, "70_85"), (0.85, 9.0, "ge85"))
+FAMILIAR_MIN = 5          # prior arrivals of the same (type, origin) for "repeat"
+
+
+def _setup_ms(r):
+    return r.total_latency_ms - r.latency_breakdown.get("deployment", 0.0)
+
+
+def _pct(xs, q):
+    return float(np.percentile(xs, q)) if len(xs) else None
+
+
+def type_group(st):
+    """core: present from t=0; introduced_later: known type that ramps in
+    during the day; new: unseen at t=0 (registered late or never)."""
+    spec = SERVICE_TYPES.get(st)
+    if spec is None:
+        return "other"
+    if spec["register_h"] is not None:
+        return "new"
+    return "core" if spec["intro_h"] is None else "introduced_later"
+
+
+def familiarity(R):
+    """Per request, how often its case (true type, origin zone) arrived
+    before it in this workload. Defined on the workload alone, so the same
+    request falls in the same class for every system (valid paired tests)."""
+    seen_t, seen_to, out = Counter(), Counter(), {}
+    for r in R:                                     # R is sorted by send_time
+        k = (r.service_type_true, r.origin_zone)
+        if seen_t[r.service_type_true] == 0:
+            f = "new_type"
+        elif seen_to[k] == 0:
+            f = "new_origin"
+        elif seen_to[k] < FAMILIAR_MIN:
+            f = "rare"
+        else:
+            f = "repeat"
+        out[r.req_id] = f
+        seen_t[r.service_type_true] += 1
+        seen_to[k] += 1
+    return out
+
+
+def _group(rs):
+    """Outcome, model use and latency of one group of requests."""
+    n = len(rs)
+    if not n:
+        return {"n": 0}
+    acc = [r for r in rs if r.accepted]
+    esc = [r for r in rs if r.escalated]
+    llm_esc = sum(invocations(r)[1] for r in esc)
+    setup = [_setup_ms(r) for r in acc]
+    return {
+        "n": n,
+        "acceptance": len(acc) / n,
+        "completed_correct": sum(r.end_cause == "completed" and bool(r.service_type_correct)
+                                 for r in rs) / n,
+        "lost_after_accept": _rate(sum(r.end_cause in ("node_loss", "preempt_unmigrated")
+                                       for r in acc), len(acc)),
+        "escalations": len(esc),
+        "escalation_success": _rate(sum(r.accepted for r in esc), len(esc)),
+        "llm_per_escalation": _rate(llm_esc, len(esc)),
+        "memory_share": _rate(sum(r.decision_source in MEMORY_SOURCES for r in esc), len(esc)),
+        "llm_per_req": sum(invocations(r)[1] for r in rs) / n,
+        "lat_setup_mean": float(np.mean(setup)) if setup else None,
+        "lat_setup_p95": _pct(setup, 95),
+    }
+
+
+def _put(S, prefix, g):
+    for k in ("n", "acceptance", "completed_correct", "lost_after_accept", "escalations",
+              "escalation_success", "llm_per_escalation", "memory_share", "llm_per_req",
+              "lat_setup_mean", "lat_setup_p95"):
+        if k in g:
+            S[f"{prefix}_{k}"] = g[k]
+
+
+def _extended(tel, R, S, series, tables, edges, b, n_bins):
+    n = len(R)
+    if not n:
+        return
+    meta = tel.meta
+    E = [r for r in R if r.escalated]
+    A = [r for r in R if r.accepted]
+
+    # --- task outcome on escalated requests (where memory acts) ------------------
+    S["completed_correct_escalated"] = _rate(
+        sum(r.end_cause == "completed" and bool(r.service_type_correct) for r in E), len(E))
+
+    # --- split by case type -----------------------------------------------------------
+    splits = {
+        "type_group": lambda r: type_group(r.service_type_true),
+        "latency_class": lambda r: latency_class_of(
+            SERVICE_TYPES.get(r.service_type_true, {}).get("latency_ms", 500)),
+        "priority": lambda r: r.priority_true or "none",
+        "familiarity": (lambda fam: (lambda r: fam[r.req_id]))(familiarity(R)),
+    }
+    tables["by_case"] = {}
+    for dim, f in splits.items():
+        groups = defaultdict(list)
+        for r in R:
+            groups[f(r)].append(r)
+        tables["by_case"][dim] = {}
+        for val, rs in sorted(groups.items()):
+            g = _group(rs)
+            tables["by_case"][dim][val] = g
+            _put(S, f"case_{dim}_{val}", g)
+    tables["by_service_type"] = {st: _group([r for r in R if r.service_type_true == st])
+                                 for st in sorted({r.service_type_true for r in R})}
+
+    # --- load: hourly arrivals (workload-defined) and live utilisation ------------------
+    arr = np.zeros(n_bins)
+    for r in R:
+        arr[b(r.send_time)] += 1
+    order = np.argsort(arr, kind="stable")            # quietest hour first
+    quart = {}
+    for qi, chunk in enumerate(np.array_split(order, 4)):
+        for i in chunk:
+            quart[int(i)] = f"q{qi + 1}"
+    by_q = defaultdict(list)
+    for r in R:
+        by_q[quart[b(r.send_time)]].append(r)
+    tables["by_load"] = {"arrival_quartile": {}, "utilisation": {}}
+    for q in ("q1", "q2", "q3", "q4"):
+        g = _group(by_q[q])
+        g["arrivals_per_hour"] = len(by_q[q]) / max(sum(v == q for v in quart.values()), 1)
+        tables["by_load"]["arrival_quartile"][q] = g
+        _put(S, f"load_arr_{q}", g)
+    snaps = tel.snapshots
+    st_t = np.array([s.t for s in snaps]) if snaps else np.array([])
+    util = np.array([float(np.mean(s.data.get("util_zone") or [np.nan])) for s in snaps]) \
+        if snaps else np.array([])
+    if len(snaps):
+        def util_at(t):
+            i = int(np.searchsorted(st_t, t, side="right")) - 1
+            return util[max(i, 0)]
+        by_u = defaultdict(list)
+        for r in R:
+            u = util_at(r.send_time)
+            for lo, hi, lab in UTIL_BANDS:
+                if lo <= u < hi:
+                    by_u[lab].append(r)
+                    break
+        for _, _, lab in UTIL_BANDS:
+            g = _group(by_u[lab])
+            tables["by_load"]["utilisation"][lab] = g
+            _put(S, f"load_util_{lab}", g)
+        ub = np.full(n_bins, np.nan)
+        for i in range(n_bins):
+            m = (st_t >= edges[i]) & (st_t < edges[i + 1])
+            if m.any():
+                ub[i] = float(np.nanmean(util[m]))
+        series["load_by_bin"] = {"edges_s": edges.tolist(), "arrivals": arr.tolist(),
+                                 "util_mean": ub.tolist()}
+
+    # --- latency incl. tails --------------------------------------------------------------
+    setup_all = [_setup_ms(r) for r in A]
+    S["lat_setup_p99"] = _pct(setup_all, 99)
+    setup_esc = [_setup_ms(r) for r in E if r.accepted]
+    S["lat_setup_esc_mean"] = float(np.mean(setup_esc)) if setup_esc else None
+    S["lat_setup_esc_p95"] = _pct(setup_esc, 95)
+    S["lat_setup_esc_p99"] = _pct(setup_esc, 99)
+    dec_esc = [r.latency_breakdown.get("decision", 0.0) for r in E]
+    S["lat_decision_esc_mean"] = float(np.mean(dec_esc)) if dec_esc else None
+    S["lat_decision_esc_p95"] = _pct(dec_esc, 95)
+
+    # --- tokens per LLM call and per escalation --------------------------------------------
+    llm_calls = [c for c in tel.llm_calls if c.role == "llm" and c.source != "error"]
+    S["tokens_llm_in_per_call"] = float(np.mean([c.tokens_in for c in llm_calls])) if llm_calls else None
+    S["tokens_llm_out_per_call"] = float(np.mean([c.tokens_out for c in llm_calls])) if llm_calls else None
+    esc_ids = {r.req_id for r in E}
+    S["tokens_per_escalation"] = _rate(sum(c.tokens_in + c.tokens_out for c in tel.llm_calls
+                                           if c.req_id in esc_ids), len(E))
+    S["tokens_nonrequest_per_req"] = S.get("tokens_nonrequest_total", 0) / n
+
+    # --- warm-start: by escalations handled so far ------------------------------------------
+    mem_t = np.array([s.data.get("memory_cases", 0) for s in snaps], float) if snaps else None
+
+    def mem_size_at(t):
+        if mem_t is None or not len(mem_t):
+            return None
+        i = int(np.searchsorted(st_t, t, side="right")) - 1
+        return float(mem_t[max(i, 0)])
+    tables["warm_start"] = {}
+    for lo, hi in WARM_BUCKETS:
+        seg = E[lo:hi]
+        lab = f"{lo}_{hi if hi else 'end'}"
+        if not seg:
+            continue
+        g = _group(seg)
+        g["memory_size_at_end"] = mem_size_at(seg[-1].send_time)
+        g["sim_hour_at_end"] = seg[-1].send_time / 3600.0
+        tables["warm_start"][lab] = g
+        for k in ("llm_per_escalation", "memory_share", "escalation_success"):
+            S[f"warm_{lab}_{k}"] = g[k]
+    win = 200 if len(E) >= 1000 else max(len(E) // 10, 20)   # rolling window of escalations
+    step = max(win // 2, 1)
+    cx, cl, cm, cs = [], [], [], []
+    for st in range(0, max(len(E) - win, 0) + 1, step):
+        seg = E[st:st + win]
+        if len(seg) < win // 2:
+            break
+        cx.append(st + len(seg) / 2)
+        cl.append(sum(invocations(r)[1] for r in seg) / len(seg))
+        cm.append(sum(r.decision_source in MEMORY_SOURCES for r in seg) / len(seg))
+        cs.append(mem_size_at(seg[-1].send_time))
+    series["warm_curve"] = {"escalations": cx, "llm_per_escalation": cl,
+                            "memory_share": cm, "memory_size": cs}
+    final = S.get("memory_share_of_escalations") or 0.0
+    S["esc_to_warm"] = next((x + win / 2 for x, m in zip(cx, cm) if final and m >= 0.9 * final), None)
+    S["hours_to_warm"] = None
+    if S["esc_to_warm"] is not None:
+        k = min(int(S["esc_to_warm"]) - 1, len(E) - 1)
+        S["hours_to_warm"] = E[k].send_time / 3600.0
+    S["memory_size_end"] = float(mem_t[-1]) if mem_t is not None and len(mem_t) else None
+
+    # --- cost of the memory itself -------------------------------------------------------------
+    st_ = meta.get("system_stats") or {}
+    g_esc, g_try, g_ok = st_.get("g_escalations", 0), st_.get("g_mem_try", 0), st_.get("g_mem_try_ok", 0)
+    S["mem_failed_tries_per_100esc"] = 100.0 * (g_try - g_ok) / g_esc if g_esc and g_try else (
+        0.0 if g_esc else None)
+    S["mem_failed_tries_per_1k_req"] = 1000.0 * (g_try - g_ok) / n
+    if meta.get("mem_cost_logged"):
+        C = [r for r in E if r.mem_consulted]
+        S["mem_consulted_share"] = _rate(len(C), len(E))
+        lk = [r.mem_lookup_ms for r in C]
+        ov = [r.mem_overhead_ms for r in C]
+        S["mem_lookup_ms_mean"] = float(np.mean(lk)) if lk else None
+        S["mem_lookup_ms_p95"] = _pct(lk, 95)
+        S["mem_overhead_ms_per_esc"] = float(np.mean(ov)) if ov else (0.0 if E else None)
+        S["mem_overhead_ms_p95"] = _pct(ov, 95)
+        S["mem_overhead_ms_per_req"] = sum(ov) / n
+        S["mem_overhead_share_of_setup"] = _rate(sum(r.mem_overhead_ms for r in A), sum(setup_all))
+        fail_esc = [r for r in C if r.decision_source not in MEMORY_SOURCES]
+        S["mem_wasted_ms_on_unresolved"] = float(np.mean([r.mem_overhead_ms for r in fail_esc])) \
+            if fail_esc else None

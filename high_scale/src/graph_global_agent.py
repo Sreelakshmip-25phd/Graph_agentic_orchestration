@@ -125,6 +125,7 @@ class GraphGlobalAgent(GlobalAgent):
             return self.gm.rank(st, origin, t, allowed, self._digest_of(t))
         ranked, ms = measure(query)
         rec.add_latency("decision", ms)
+        self._mem_start(rec, ms)
         self._ranked = ranked
         self._mem_first = True
         tried = 0
