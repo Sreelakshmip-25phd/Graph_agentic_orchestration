@@ -83,9 +83,11 @@ METRICS = [
     ("lat_setup_esc_p95", "Escalated: setup latency p95 (ms)", 1, ""),
     ("lat_setup_esc_p99", "Escalated: setup latency p99 (ms)", 1, ""),
     ("lat_decision_esc_p95", "Escalated: decision latency p95 (ms)", 1, ""),
-    ("esc_to_warm", "Escalations until memory is warm", 1, ""),
-    ("hours_to_warm", "Simulated hours until memory is warm", 1, ""),
-    ("memory_size_end", "Memory size at end (cases / routes)", 1, ""),
+    ("warm_early_memory_share", "Esc. decided by memory, first 300 esc.", 100, "%"),
+    ("warm_late_memory_share", "Esc. decided by memory, after 300 esc.", 100, "%"),
+    ("warm_early_llm_per_esc", "LLM calls / escalation, first 300 esc.", 1, ""),
+    ("warm_late_llm_per_esc", "LLM calls / escalation, after 300 esc.", 1, ""),
+    ("memory_size_end", "Memory size at end (graph: routes, flat: cases)", 1, ""),
     ("mem_failed_tries_per_100esc", "Memory: failed tries / 100 esc.", 1, ""),
     ("mem_lookup_ms_mean", "Memory lookup (ms, mean)", 1, ""),
     ("mem_lookup_ms_p95", "Memory lookup (ms, p95)", 1, ""),
@@ -127,8 +129,32 @@ def load(profile):
             v["_series"] = m.get("series", {}).get("calls_by_bin", {})
             v["_warm"] = m.get("series", {}).get("warm_curve", {})
             v["_tables"] = {k: m.get("tables", {}).get(k) for k in ("by_case", "by_load", "warm_start")}
+            v.update(_early_late(v["_tables"]["warm_start"]))
             runs.setdefault(s, {})[k] = v
     return runs
+
+
+NOT_PAIRED = {"memory_size_end"}   # routes (graph) vs cases (flat): sizes, not a difference
+WARM_SPLIT = 300   # escalations: before = the memory is still filling, after = filled
+
+
+def _early_late(ws):
+    """Memory share and LLM calls per escalation over the first WARM_SPLIT
+    escalations of the run and over the rest, weighted by escalations. The
+    same cut for every system, unlike a threshold relative to each system's
+    own final share."""
+    out = {}
+    if not ws:
+        return out
+    for part in ("early", "late"):
+        blocks = [g for lab, g in ws.items()
+                  if g and (int(lab.split("_")[0]) < WARM_SPLIT) == (part == "early")]
+        n = sum(g.get("n") or 0 for g in blocks)
+        for key, name in (("memory_share", "memory_share"), ("llm_per_escalation", "llm_per_esc")):
+            xs = [(g.get(key), g.get("n") or 0) for g in blocks if g.get(key) is not None]
+            w = sum(k for _, k in xs)
+            out[f"warm_{part}_{name}"] = (sum(x * k for x, k in xs) / w) if w and n else None
+    return out
 
 
 def ci(xs):
@@ -209,7 +235,7 @@ def main():
         if not all(c in present for c in comp):
             continue
         for key, lab, sc, unit in METRICS:
-            res = paired(runs, *comp, key)
+            res = None if key in NOT_PAIRED else paired(runs, *comp, key)
             if res is None:
                 continue
             row = {"comparison": f"{LABEL[comp[0]]} - {LABEL[comp[1]]}", "metric": key,
@@ -278,7 +304,7 @@ def main():
 
     md += _splits(runs, present, out)
     md += _net_value(runs, present, out)
-    open(os.path.join(out, "summary.md"), "w").write("\n".join(md) + "\n")
+    open(os.path.join(out, "summary.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
     _figures(runs, present, out)
     _figures_extended(runs, present, out)
     print("\n".join(md))
@@ -290,7 +316,7 @@ def _csv(path, rows):
     if not rows:
         return
     keys = list(dict.fromkeys(k for r in rows for k in r))
-    with open(path, "w", newline="") as f:
+    with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=keys)
         w.writeheader()
         w.writerows(rows)
@@ -458,7 +484,7 @@ def _net_value(runs, present, out):
         ("failed_tries_per_1k_req", "Cost: failed memory tries / 1,000 req", 1),
         ("extra_prompt_tokens_per_llm_call", "Cost: extra prompt tokens / LLM call", 1),
         ("rule_tokens_per_req", "Cost: rule-authoring tokens / req", 1),
-        ("memory_size_end", "Cost: memory size at end", 1),
+        ("memory_size_end", "Cost: memory size at end (a vs b)", 1),
     ]
     rows, md = [], ["", "## Net value of the memory (per seed against the base, then mean ± 95% CI)", "",
                     "| quantity | " + " | ".join(f"{LABEL[a]} vs {LABEL[b]}" for a, b in comps) + " |",
@@ -496,6 +522,7 @@ def _net_value(runs, present, out):
             per["extra_prompt_tokens_per_llm_call"].append(diff("tokens_llm_in_per_call"))
             per["rule_tokens_per_req"].append(diff("tokens_nonrequest_per_req"))
             per["memory_size_end"].append(g(x, "memory_size_end"))
+            per.setdefault("_memory_size_base", []).append(g(y, "memory_size_end"))
         for key, lab, sc in items:
             xs = [q for q in per[key] if q is not None]
             m, h, n = ci(xs)
@@ -503,6 +530,8 @@ def _net_value(runs, present, out):
             if n >= 2 and not np.allclose(xs, xs[0]):
                 p = float(stats.ttest_1samp(xs, 0.0).pvalue)
             vals[(a, b, key)] = (m, h, p)
+            if key == "memory_size_end":
+                vals[(a, b, "_base")] = ci([q for q in per["_memory_size_base"] if q is not None])
             rows.append({"comparison": f"{LABEL[a]} vs {LABEL[b]}", "quantity": key, "label": lab,
                          "mean": None if m is None else m * sc, "ci95": None if h is None else h * sc,
                          "n_seeds": n, "p_vs_zero": p})
@@ -510,7 +539,11 @@ def _net_value(runs, present, out):
         cells = []
         for a, b in comps:
             m, h, p = vals.get((a, b, key), (None, None, None))
-            cells.append(fmt(m, h, sc) + ("" if p is None or key in ("memory_size_end", "benefit_cost_ratio")
+            if key == "memory_size_end":
+                bm, bh, _ = vals.get((a, b, "_base"), (None, None, None))
+                cells.append(f"{fmt(m, h, sc)} vs {fmt(bm, bh, sc)}")
+                continue
+            cells.append(fmt(m, h, sc) + ("" if p is None or key == "benefit_cost_ratio"
                                           else f" (p {p:.2g})"))
         md.append(f"| {lab} | " + " | ".join(cells) + " |")
     md += ["", "Gross = LLM calls avoided x the base system's mean LLM decision latency. "
@@ -545,7 +578,7 @@ def _scale(profiles):
                "|---|" + "---|" * (len(present) + 2)]
         for key, lab, sc in SCALE_METRICS:
             cells = {s: ci([v.get(key) for v in runs[s].values()]) for s in present}
-            pr = paired(runs, "full_graph", "full", key) if {"full_graph", "full"} <= set(present) else None
+            pr = paired(runs, "full_graph", "full", key) if {"full_graph", "full"} <= set(present) and key not in NOT_PAIRED else None
             row = {"profile": prof, "n_requests": nreq, "metric": key}
             for s in present:
                 row[f"{s}_mean"] = None if cells[s][0] is None else cells[s][0] * sc
@@ -560,7 +593,7 @@ def _scale(profiles):
     out = os.path.join(os.path.dirname(results_dir(profiles[0])), "scale_study")
     os.makedirs(out, exist_ok=True)
     _csv(os.path.join(out, "scale.csv"), rows)
-    open(os.path.join(out, "scale.md"), "w").write("\n".join(md) + "\n")
+    open(os.path.join(out, "scale.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
     print("\n".join(md))
     print(f"written to {out}/")
 

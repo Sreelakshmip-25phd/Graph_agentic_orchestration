@@ -149,7 +149,7 @@ reported by `scripts/graph_study.py`:
 | by case type | `case_split.csv`: service-type group (core / introduced later / new), latency class, priority, case familiarity (repeat, rare, new origin, new type) |
 | by scale | `results/scale_study/` from `--scale quick,small,medium` (one row set per workload size) |
 | LLM calls, tokens, latency incl. p95 / p99 | `summary.md` (per request, per escalation, prompt tokens per LLM call, setup p95/p99 overall and for escalated requests) |
-| warm start as the memory fills | `warm_start.csv`, `fig_warm_start.png` (by escalations handled: 0-100, 100-300, ...), escalations / hours until warm |
+| warm start as the memory fills | `warm_start.csv`, `fig_warm_start.png` (by escalations handled: 0-100, 100-300, ...), memory share and LLM calls per escalation in the first 300 escalations vs after |
 | acceptance as load rises | `load_split.csv`, `fig_acceptance_vs_load.png` (hourly-arrival quartile; cluster utilisation at arrival) |
 | cost of the memory and its net value | `net_value.csv` and the last table of `summary.md`: LLM calls, tokens and latency saved against no memory (and graph against flat) minus the memory's own cost (lookup, failed tries, extra prompt tokens, rule tokens, size) |
 
@@ -172,9 +172,15 @@ python scripts\graph_study.py --profile medium --exp1 <v2>\results\medium\runs
 
 **The memory-overhead rows need a rerun** (they are logged per request only
 by the new code; the logging does not change any decision, checked on the
-smoke profile). With the model servers running as above:
+smoke profile). Only the two systems with memory need it; `no_memory` has
+no memory cost. `--from 5` matters: `--force` alone also re-runs phases
+1-3 and would rebuild the workload, so it would no longer be Experiment 1's.
+With the model servers running as above:
 ```powershell
-python main.py --profile medium --systems graph_study --force
+python main.py --profile medium --systems full_graph,full --from 5 --force
+```
+```powershell
+python scripts\graph_study.py --profile medium --exp1 <v2>\results\medium\runs
 ```
 
 **Scale.** Run the same three systems at other workload sizes, then compare
