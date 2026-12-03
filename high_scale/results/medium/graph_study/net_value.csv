@@ -3,41 +3,41 @@ graph vs none,llm_calls_saved_per_1k_req,"LLM calls saved / 1,000 req",299.79999
 graph vs none,tokens_saved_per_req,Tokens saved / req,191.40563333333336,10.189695250421675,5,8.090159772336865e-07
 graph vs none,acceptance_gain,Accepted (pp),1.2733333333333352,0.5057653773828641,5,0.0022038110043749843
 graph vs none,correct_completion_gain,"Completed, correct type (pp)",1.5466666666666673,0.44128108847761455,5,0.000624449743971299
-graph vs none,setup_saved_ms_mean,"Setup latency saved, mean (ms)",140.68465225613582,11.030350476883816,5,3.7954204742008527e-06
-graph vs none,setup_saved_ms_p95,"Setup latency saved, p95 (ms)",83.89966782652361,9.401431208037312,5,1.5748107801005704e-05
+graph vs none,setup_saved_ms_mean,"Setup latency saved, mean (ms)",140.00629944666338,11.02329577128046,5,3.859452330793896e-06
+graph vs none,setup_saved_ms_p95,"Setup latency saved, p95 (ms)",83.05157603094344,8.744973210946162,5,1.2293753463201126e-05
 graph vs none,gross_llm_ms_saved_per_req,Gross: LLM time avoided / req (ms),166.72652502958385,9.200789212484517,5,9.339711623825049e-07
-graph vs none,memory_overhead_ms_per_req,Cost: memory overhead / req (ms),,,0,
-graph vs none,net_ms_saved_per_req,Net time saved / req (ms),,,0,
-graph vs none,benefit_cost_ratio,Gross saving / memory overhead,,,0,
+graph vs none,memory_overhead_ms_per_req,Cost: memory overhead / req (ms),2.0738540370342586,0.458126490477186,5,0.00023062900849468688
+graph vs none,net_ms_saved_per_req,Net time saved / req (ms),164.65267099254962,8.770570528616414,5,8.108979487424529e-07
+graph vs none,benefit_cost_ratio,Gross saving / memory overhead,82.11719389945401,15.44655771532086,5,0.0001226341193431761
 graph vs none,failed_tries_per_1k_req,"Cost: failed memory tries / 1,000 req",85.39999999999999,22.681194539066276,5,0.0004731380935556032
 graph vs none,extra_prompt_tokens_per_llm_call,Cost: extra prompt tokens / LLM call,490.56719292385617,19.62736857602265,5,2.583736382965537e-07
 graph vs none,rule_tokens_per_req,Cost: rule-authoring tokens / req,0.14786666666666667,0.05769051635042917,5,0.002060713777715817
-graph vs none,memory_size_end,Cost: memory size at end,284.8,27.561025325290483,5,8.784300002193744e-06
+graph vs none,memory_size_end,Cost: memory size at end (a vs b),284.8,27.561025325290483,5,8.784300002193744e-06
 flat vs none,llm_calls_saved_per_1k_req,"LLM calls saved / 1,000 req",284.99999999999994,13.609616718603933,5,5.24014168232877e-07
 flat vs none,tokens_saved_per_req,Tokens saved / req,183.5816,7.642822950704768,5,3.028606046446871e-07
 flat vs none,acceptance_gain,Accepted (pp),0.6833333333333336,0.29082811512796375,5,0.0028514416543804037
 flat vs none,correct_completion_gain,"Completed, correct type (pp)",0.07666666666666488,1.6035556276422522,5,0.9008065370379933
-flat vs none,setup_saved_ms_mean,"Setup latency saved, mean (ms)",137.21085007120365,9.052894840502931,5,1.9061529843787243e-06
-flat vs none,setup_saved_ms_p95,"Setup latency saved, p95 (ms)",80.19351384217217,11.09839091120827,5,3.6434956212582683e-05
+flat vs none,setup_saved_ms_mean,"Setup latency saved, mean (ms)",136.63451421683482,8.904425296003959,5,1.8146100530436202e-06
+flat vs none,setup_saved_ms_p95,"Setup latency saved, p95 (ms)",79.79104887517535,11.187786545333207,5,3.837131458227137e-05
 flat vs none,gross_llm_ms_saved_per_req,Gross: LLM time avoided / req (ms),158.50224574632367,7.512372839238091,5,5.085322408011132e-07
-flat vs none,memory_overhead_ms_per_req,Cost: memory overhead / req (ms),,,0,
-flat vs none,net_ms_saved_per_req,Net time saved / req (ms),,,0,
-flat vs none,benefit_cost_ratio,Gross saving / memory overhead,,,0,
+flat vs none,memory_overhead_ms_per_req,Cost: memory overhead / req (ms),1.9196801598824187,0.5109456686017764,5,0.0004771207604732537
+flat vs none,net_ms_saved_per_req,Net time saved / req (ms),156.58256558644126,7.205030382563931,5,4.5182442930424794e-07
+flat vs none,benefit_cost_ratio,Gross saving / memory overhead,85.79051052989917,24.45711711484785,5,0.0006224935442087696
 flat vs none,failed_tries_per_1k_req,"Cost: failed memory tries / 1,000 req",77.6,20.397688090766344,5,0.0004545236327862175
 flat vs none,extra_prompt_tokens_per_llm_call,Cost: extra prompt tokens / LLM call,381.020213272349,18.170568769416416,5,5.212225529494915e-07
 flat vs none,rule_tokens_per_req,Cost: rule-authoring tokens / req,0.0961,0.021948067340741655,5,0.00026275135277020436
-flat vs none,memory_size_end,Cost: memory size at end,1591.0,121.85399732711677,5,3.4567923730027713e-06
+flat vs none,memory_size_end,Cost: memory size at end (a vs b),1591.0,121.85399732711677,5,3.4567923730027713e-06
 graph vs flat,llm_calls_saved_per_1k_req,"LLM calls saved / 1,000 req",14.800000000000002,9.065942413671605,5,0.010557212524720057
 graph vs flat,tokens_saved_per_req,Tokens saved / req,7.8240333333333325,10.62145107946762,5,0.11028985136401415
 graph vs flat,acceptance_gain,Accepted (pp),0.5900000000000016,0.5732386146098236,5,0.046039608459231926
 graph vs flat,correct_completion_gain,"Completed, correct type (pp)",1.4700000000000024,1.625953092575111,5,0.0660473057109025
-graph vs flat,setup_saved_ms_mean,"Setup latency saved, mean (ms)",3.4738021849321483,3.769034652067449,5,0.06270689060540273
-graph vs flat,setup_saved_ms_p95,"Setup latency saved, p95 (ms)",3.7061539843514537,3.6134166135700956,5,0.046503746562992034
-graph vs flat,gross_llm_ms_saved_per_req,Gross: LLM time avoided / req (ms),8.2260330422021,5.018057269262729,5,0.010406627312057406
-graph vs flat,memory_overhead_ms_per_req,Cost: memory overhead / req (ms),,,0,
-graph vs flat,net_ms_saved_per_req,Net time saved / req (ms),,,0,
-graph vs flat,benefit_cost_ratio,Gross saving / memory overhead,,,0,
+graph vs flat,setup_saved_ms_mean,"Setup latency saved, mean (ms)",3.371785229828572,3.701732097851016,5,0.06473542261434195
+graph vs flat,setup_saved_ms_p95,"Setup latency saved, p95 (ms)",3.2605271557680906,3.695650598994897,5,0.07047955248198848
+graph vs flat,gross_llm_ms_saved_per_req,Gross: LLM time avoided / req (ms),8.225601074798119,5.017772374648185,5,0.010406474010717679
+graph vs flat,memory_overhead_ms_per_req,Cost: memory overhead / req (ms),0.15417387715183944,0.21699098418073579,5,0.11980026688106768
+graph vs flat,net_ms_saved_per_req,Net time saved / req (ms),8.071427197646281,5.035438946862951,5,0.011242977415838568
+graph vs flat,benefit_cost_ratio,Gross saving / memory overhead,57.264466117568475,182.9479540894995,5,0.4338548448147884
 graph vs flat,failed_tries_per_1k_req,"Cost: failed memory tries / 1,000 req",7.799999999999997,7.957797344314733,5,0.052910862458780565
 graph vs flat,extra_prompt_tokens_per_llm_call,Cost: extra prompt tokens / LLM call,109.54697965150721,4.171579158267953,5,2.1205609466477687e-07
 graph vs flat,rule_tokens_per_req,Cost: rule-authoring tokens / req,0.05176666666666666,0.07294161002276499,5,0.12010851082845607
-graph vs flat,memory_size_end,Cost: memory size at end,284.8,27.561025325290483,5,8.784300002193744e-06
+graph vs flat,memory_size_end,Cost: memory size at end (a vs b),284.8,27.561025325290483,5,8.784300002193744e-06
