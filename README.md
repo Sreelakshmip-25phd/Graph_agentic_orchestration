@@ -6,6 +6,14 @@ routes per origin zone, RTT links, failures, preemption outcomes and rules.
 This repository runs the comparison **graph vs flat vs no memory** on the
 earlier study's workload (W-ref). The protocol is in [STUDY.md](STUDY.md).
 
+## High-scale study (extended framework)
+
+[high_scale/](high_scale/) runs the same comparison on the extended framework of the
+journal paper: its code, its Experiment 1 workload (6,000 requests per simulated
+day, 5 seeds) and its models, with the global agent's flat memory replaced by graph
+memory (`full_graph` vs `full` vs `no_memory`). Design, checks and run commands:
+[high_scale/GRAPH_STUDY.md](high_scale/GRAPH_STUDY.md).
+
 ## Layout
 
 ```

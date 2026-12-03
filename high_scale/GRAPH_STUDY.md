@@ -1,0 +1,139 @@
+# High-scale study: graph memory in the extended framework
+
+This folder is a copy of `edge-agentic-orchestration-v2` (the extended
+framework behind the journal paper's Experiment 1), with one added system:
+
+| system | what it is |
+|---|---|
+| `full_graph` | `full` with the global agent's flat memory replaced by graph memory |
+| `full` | the extended framework, unchanged (flat memory) |
+| `no_memory` | the Experiment 1 ablation: memory, rules and digest off |
+
+The three run on the Experiment 1 workload and settings: `medium` profile,
+6,000 requests per simulated 24 h Milan day, 1,200 devices, 10 zones,
+5 seeds, Llama-3.2-3B as the SLM and Qwen2.5-7B as the LLM.
+
+## What changes between `full` and `full_graph`
+
+Only the global agent's memory ([src/graph_global_agent.py](src/graph_global_agent.py),
+[src/graph_memory.py](src/graph_memory.py)):
+
+| step of the global agent | `full` (flat) | `full_graph` (graph) |
+|---|---|---|
+| 1. memory | similar-case lookup keyed on (type, latency, priority, size, origin) | graph query: routes per (type, origin), pooled with nearby origins and similar types, scored with capacity, RTT, zone failures and rules |
+| 2. rules | one rule per type, authored once | PREFERS edges with the same authoring bar, invalidated when their zone fails and then re-authored |
+| 4. LLM prompt | `memory_hints.failed_zones` | the same, plus `graph_memory`: the top-3 zones with success rate, evidence, RTT, recent failure, rule |
+| pre-emption victims | lowest priority, then nearest completion | same, with the victim type's past migration success as a tie-break within a priority level |
+| learns from | placements and failed probes | the same, plus completions, displacements, zone failures and pre-emption outcomes |
+
+Everything else is inherited unchanged: intent cache, zone agents, digest
+scan, option pre-verification, the LLM call with verification and retry, the
+rule chain and the 60 s negative-case list.
+
+Fixed before any run (no tuning on this workload):
+- Score weights are the setting both earlier studies chose on their dev seeds
+  (`history`).
+- A zone is reused once it has at least one recent success (decayed
+  evidence ≥ 0.5, success rate ≥ 0.6). This is the same bar as the flat
+  memory here, which reuses a case after one success.
+
+## Checks done on this machine (smoke profile, mock LLM, not results)
+
+- `full` and `no_memory` give identical non-latency metrics before and after
+  the changes, so the copy and the added hooks do not alter Experiment 1's
+  systems.
+- 47 v2 unit tests plus 5 new graph-memory tests pass.
+
+## Running it on the RTX machine (PowerShell)
+
+Below, `<v2>` is the folder where Experiment 1 was run (the
+`edge-agentic-orchestration-v2` checkout with `results\medium`), and `<models>`
+is the `local_llm` folder that holds the `.gguf` files.
+
+**1. Get the code** (in `Graph_agentic_orchestration`):
+```powershell
+git pull
+```
+```powershell
+cd high_scale
+```
+```powershell
+conda activate edge-orch
+```
+```powershell
+python -m pip install -r requirements.txt
+```
+
+**2. Reuse Experiment 1's data, scenario and latency file**, so the workloads
+are byte-identical to the paper's:
+```powershell
+python src\data_foundation.py --import-from <v2>
+```
+```powershell
+New-Item -ItemType Directory -Force results\medium
+```
+```powershell
+Copy-Item -Recurse <v2>\results\medium\scenario results\medium\scenario
+```
+```powershell
+Copy-Item <v2>\src\latency_distributions.json src\latency_distributions.json
+```
+
+**3. Terminal 1: start the two model servers**, as for Experiment 1:
+```powershell
+cd <models>
+```
+```powershell
+python start_server.py llama32_3b --port 8080 --also medium --also-port 8081
+```
+
+**4. Terminal 2: set the model environment** (inside `high_scale`):
+```powershell
+$env:LOCAL_LLM_URL_SLM="http://127.0.0.1:8080"; $env:LOCAL_LLM_URL_LLM="http://127.0.0.1:8081"
+```
+```powershell
+$env:SLM_MODEL_LABEL="llama32_3b"; $env:LLM_MODEL_LABEL="medium"
+```
+
+**5. Quick check without the GPU** (about a minute):
+```powershell
+python main.py --profile smoke --systems graph_study --seeds 0
+```
+
+**6. The study**: 3 systems × 5 seeds. Phases 1–3 are skipped because step 2
+supplied them. The time is not measured yet; from the quick profile it is
+roughly 4–7 hours in total. Every finished run is saved, so re-running the
+command after an interruption continues where it stopped.
+```powershell
+python main.py --profile medium --systems graph_study
+```
+
+**7. Analysis**, including the check that `full` and `no_memory` reproduce
+Experiment 1:
+```powershell
+python scripts\graph_study.py --profile medium --exp1 <v2>\results\medium\runs
+```
+
+**8. Push the results** (the event logs are large and stay local):
+```powershell
+git add -f results/medium/runs/*/seed*.metrics.json results/medium/runs/*/seed*.graph.json.gz results/medium/graph_study
+```
+```powershell
+git commit -m "High-scale graph study results (medium, Qwen2.5-7B)"; git push
+```
+
+## Outputs
+
+`results/medium/graph_study/`:
+- `summary.md` / `summary.csv`: every metric per system (mean ± 95% CI over
+  seeds), the graph decision trace and graph size.
+- `paired.csv`: graph − flat, graph − none and flat − none per metric, with
+  paired t-tests and Holm correction over the primary metrics (acceptance,
+  correct-type completion, new-type acceptance, LLM calls per request, setup
+  latency, memory precision).
+- `reproduction.csv`: `full` and `no_memory` here against Experiment 1.
+- `fig_llm_over_time.png`, `fig_memory_over_time.png`,
+  `fig_acceptance_over_time.png`: hourly curves (the warm-start view).
+
+`results/medium/runs/full_graph/seed<k>.graph.json.gz` holds the graph at the
+end of each run.
