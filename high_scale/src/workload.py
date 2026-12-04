@@ -94,9 +94,9 @@ def places_at(hour):
 
 
 class PhrasingSampler:
-    def __init__(self, held_templates, held_fixed, rng):
+    def __init__(self, held_templates, held_fixed, rng, habits=None):
         self.tmpl, self.fixed, self.rng = held_templates, held_fixed, rng
-        self.habits = {}                        # (device, type) -> [text]
+        self.habits = {k: list(v) for k, v in (habits or {}).items()}  # (device, type) -> [text]
 
     def fresh(self, st, hour):
         rng = self.rng
@@ -134,7 +134,11 @@ def _surge_alpha(n_slots, center):
 
 
 def generate(topo, activity, resources, failure_model, pools, *, seed,
-             n_requests, n_devices, horizon_s, min_failures=3):
+             n_requests, n_devices, horizon_s, min_failures=3,
+             hour_offset=0.0, home=None, start=None, habits=None):
+    """hour_offset / home / start / habits: a later day of the same world
+    (see next_day). The defaults give the original one-day workload,
+    unchanged."""
     rng = np.random.default_rng(seed)
     _, held_t, held_f = pools
     base, surge = np.asarray(activity["base"], float), np.asarray(activity["surge"], float)
@@ -162,14 +166,14 @@ def generate(topo, activity, resources, failure_model, pools, *, seed,
     # --- devices ---------------------------------------------------------
     mob = MobilityModel(zone_p * rate[:, None], zone_distance_matrix(topo),
                         slot_s=slot_s)
-    home, traj = mob.trajectories(n_devices, rng)
+    home, traj = mob.trajectories(n_devices, rng, home=home, start=start)
     devices = [{"device_id": f"d{i:05d}", "home_zone": f"z{int(home[i])}",
                 "trajectory": compress_trajectory(traj[i])}
                for i in range(n_devices)]
 
     # --- requests ----------------------------------------------------------
     counts = rng.multinomial(n_requests, rate / rate.sum())
-    phr = PhrasingSampler(held_t, held_f, rng)
+    phr = PhrasingSampler(held_t, held_f, rng, habits)
     reqs, forced = [], 0
     for s in range(n_slots):
         if counts[s] == 0:
@@ -178,6 +182,7 @@ def generate(topo, activity, resources, failure_model, pools, *, seed,
         times = np.sort(rng.uniform(s * slot_s, (s + 1) * slot_s, size=counts[s]))
         for t in times:
             hour = 24.0 * t / horizon_s
+            wh = hour + hour_offset          # "world" hour: type mix and phrasing pools
             z = int(rng.choice(n_z, p=zone_p[s]))
             cands = in_zone[z]
             if len(cands) == 0:
@@ -186,7 +191,7 @@ def generate(topo, activity, resources, failure_model, pools, *, seed,
             else:
                 di = int(cands[int(rng.integers(len(cands)))])
             origin = int(traj[di, s])
-            tw = type_weights(hour)
+            tw = type_weights(wh)
             names = list(tw)
             wv = np.array([tw[k] for k in names])
             st = names[int(rng.choice(len(names), p=wv / wv.sum()))]
@@ -196,7 +201,7 @@ def generate(topo, activity, resources, failure_model, pools, *, seed,
             reqs.append({
                 "t_s": round(float(t), 2), "device_id": dev,
                 "origin_zone": f"z{origin}", "phase": phase_of(hour),
-                "intent_text": phr.sample(dev, st, hour),
+                "intent_text": phr.sample(dev, st, wh),
                 "truth": {**ground_truth_profile(st),
                           "latency_ms": spec["latency_ms"],
                           "cpu": cpu, "mem": mem,
@@ -228,6 +233,75 @@ def generate(topo, activity, resources, failure_model, pools, *, seed,
             "base_day": activity.get("base_day"), "surge_day": activity.get("surge_day"),
             "resource_source": resources.source,
             "n_failures": sum(e["type"] == "node_failure" for e in events),
+            "lifetime_scale": 1.0}
+    return {"meta": meta, "devices": devices, "requests": reqs, "events": events}
+
+
+DAY2_SEED_OFFSET = 1000      # day 2 of seed k is drawn with seed k + 1000
+
+
+def habits_from(wl):
+    """Each device's phrasing habits at the end of a workload: per (device,
+    true service type) the last two distinct texts it sent - the state a
+    PhrasingSampler keeps (at most two habitual phrasings)."""
+    h = {}
+    for r in wl["requests"]:
+        k = (r["device_id"], r["truth"]["service_type"])
+        lst = h.setdefault(k, [])
+        if r["intent_text"] in lst:
+            lst.remove(r["intent_text"])
+        lst.append(r["intent_text"])
+        del lst[:-2]
+    return h
+
+
+def next_day(day1, topo, activity, resources, failure_model, pools, *, seed,
+             n_requests, min_failures=3):
+    """Day 2 of the same world after `day1`, joined to it (one workload of
+    two days). Day 1 is kept exactly. Day 2 repeats the daily structure
+    (arrival curve, zone mix, evening surge, device movement) with a fresh
+    draw (seed + DAY2_SEED_OFFSET) of requests and failures; the same
+    devices keep their home zones, start where day 1 left them and keep
+    their phrasing habits; the type mix and phrasing pools continue from
+    the end of day 1 (hour + 24: the day-1 newcomers are fully ramped,
+    every phrasing pool is open). Types registered during day 1 stay
+    registered, so day 2 has no register events."""
+    m1 = day1["meta"]
+    day_s, n_slots = float(m1["horizon_s"]), int(m1["n_slots"])
+    devs = day1["devices"]
+    home = [int(d["home_zone"][1:]) for d in devs]
+    start = [int(d["trajectory"][-1][1]) for d in devs]
+    d2 = generate(topo, activity, resources, failure_model, pools,
+                  seed=seed + DAY2_SEED_OFFSET, n_requests=n_requests,
+                  n_devices=len(devs), horizon_s=day_s, min_failures=min_failures,
+                  hour_offset=24.0, home=home, start=start, habits=habits_from(day1))
+    assert [d["device_id"] for d in d2["devices"]] == [d["device_id"] for d in devs]
+    devices = []
+    for a, b in zip(devs, d2["devices"]):
+        traj = [list(x) for x in a["trajectory"]]
+        for s, z in b["trajectory"]:
+            if z != traj[-1][1]:
+                traj.append([int(s) + n_slots, int(z)])
+        devices.append({**a, "trajectory": traj})
+    reqs = list(day1["requests"])
+    for i, r in enumerate(d2["requests"]):
+        reqs.append({**r, "t_s": round(r["t_s"] + day_s, 2), "req_id": f"r{seed}_d2_{i:05d}"})
+    events = list(day1["events"])
+    for e in d2["events"]:
+        if e["type"] == "register_service":
+            continue
+        e = {**e, "t_s": round(e["t_s"] + day_s, 1)}
+        if "recover_t_s" in e:
+            e["recover_t_s"] = round(e["recover_t_s"] + day_s, 1)
+        events.append(e)
+    events.sort(key=lambda e: e["t_s"])
+    m2 = d2["meta"]
+    meta = {**m1, "n_requests": len(reqs), "horizon_s": 2 * day_s, "days": 2, "day_s": day_s,
+            "day2_seed": m2["seed"], "day2_n_requests": m2["n_requests"],
+            "day2_surge_center_s": round(m2["surge_center_s"] + day_s, 1),
+            "day2_mobility_forced_device_picks": m2["mobility_forced_device_picks"],
+            "n_failures": sum(e["type"] == "node_failure" for e in events),
+            "day1_n_failures": m1["n_failures"], "day2_n_failures": m2["n_failures"],
             "lifetime_scale": 1.0}
     return {"meta": meta, "devices": devices, "requests": reqs, "events": events}
 

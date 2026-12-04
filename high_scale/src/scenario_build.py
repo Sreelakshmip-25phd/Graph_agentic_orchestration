@@ -3,6 +3,7 @@ matrices, threshold sweep, and one workload per seed. Idempotent: every
 artifact under results/<profile>/scenario/ is reused if present."""
 import json
 import os
+import shutil
 
 import numpy as np
 
@@ -42,7 +43,32 @@ def failure_model_for(profile):
     return FailureModel.load()
 
 
+INHERITED = ("topology.json", "activity.npz", "threshold_sweep.json", "calibration.json")
+
+
+def base_profile(profile):
+    """A multi-day profile continues another profile's day: it uses that
+    profile's scenario (topology, activity, cache threshold), its load
+    factor K and its day-1 workloads, so day 1 is that profile's day."""
+    return PROFILES[profile].get("day1_from")
+
+
+def inherit_scenario(profile):
+    base = base_profile(profile)
+    if not base:
+        return
+    src, dst = scen_dir(base), scen_dir(profile)
+    for f in INHERITED:
+        if not os.path.exists(os.path.join(dst, f)):
+            if not os.path.exists(os.path.join(src, f)):
+                raise FileNotFoundError(
+                    f"{profile} continues {base}, but {os.path.join(src, f)} is missing: "
+                    f"build {base} first (python main.py --profile {base} --to 3)")
+            shutil.copy2(os.path.join(src, f), os.path.join(dst, f))
+
+
 def topology_and_activity(profile):
+    inherit_scenario(profile)
     d = scen_dir(profile)
     tp, ap = os.path.join(d, "topology.json"), os.path.join(d, "activity.npz")
     if os.path.exists(tp) and os.path.exists(ap):
@@ -65,6 +91,7 @@ def topology_and_activity(profile):
 
 def threshold(profile, embedder):
     from zone_agent import threshold_sweep
+    inherit_scenario(profile)
     p = os.path.join(scen_dir(profile), "threshold_sweep.json")
     if os.path.exists(p):
         sw = json.load(open(p))
@@ -87,7 +114,21 @@ def build_workloads(profile, seeds=None, force=False):
     out = {}
     for s in seeds if seeds is not None else cfg["seeds"]:
         p = workload_path(profile, s)
-        if force or not os.path.exists(p):
+        if cfg.get("days", 1) > 1 and (force or not os.path.exists(p)):
+            base = base_profile(profile)
+            p1 = workload_path(base, s)
+            if not os.path.exists(p1):
+                raise FileNotFoundError(f"day 1 of {profile} seed {s} is {p1}, which is missing")
+            day1 = W.load(p1)
+            day1["meta"]["lifetime_scale"] = 1.0
+            wl = W.next_day(day1, topo, act, res, fm, pools, seed=s,
+                            n_requests=cfg["requests_per_day"],
+                            min_failures=2 if cfg["data"] == "synthetic" else 3)
+            W.save(wl, p)
+            rep = W.drift_report(wl)
+            json.dump({"meta": wl["meta"], "drift": rep},
+                      open(p.replace(".json.gz", ".report.json"), "w"), indent=1, default=str)
+        elif force or not os.path.exists(p):
             wl = W.generate(topo, act, res, fm, pools, seed=s, n_requests=cfg["n_requests"],
                             n_devices=cfg["n_devices"], horizon_s=cfg["horizon_s"],
                             min_failures=2 if cfg["data"] == "synthetic" else 3)

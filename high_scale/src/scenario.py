@@ -478,13 +478,17 @@ class MobilityModel:
         self.gravity = np.exp(-self.dist / max(scale, 1e-9))
         self.move_p, self.home_p, self.slot_s = move_p, home_p, slot_s
 
-    def trajectories(self, n_devices, rng):
+    def trajectories(self, n_devices, rng, home=None, start=None):
+        """home / start given (a later day of the same fleet): keep each
+        device's home zone and start it where the previous day ended."""
         n_slots, n_z = self.act.shape
         share = self.act.sum(axis=0)
         share = share / share.sum()
-        home = rng.choice(n_z, size=n_devices, p=share)
+        if home is None:
+            home = rng.choice(n_z, size=n_devices, p=share)
+        home = np.asarray(home, dtype=np.int64)
         traj = np.empty((n_devices, n_slots), dtype=np.int16)
-        traj[:, 0] = home
+        traj[:, 0] = home if start is None else np.asarray(start)
         for s in range(1, n_slots):
             cur = traj[:, s - 1].copy()
             moving = rng.uniform(size=n_devices) < self.move_p

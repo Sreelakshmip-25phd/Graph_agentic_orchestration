@@ -32,6 +32,14 @@ def greedy_acceptance(ctx, wl, k):
 
 def calibrate(profile, seed=0, force=False, verbose=True):
     p = os.path.join(SB.scen_dir(profile), "calibration.json")
+    if SB.base_profile(profile):
+        # a later day of another profile's day: same load factor K, never recalibrated
+        SB.inherit_scenario(profile)
+        cal = json.load(open(p))
+        if verbose:
+            print(f"K inherited from {SB.base_profile(profile)}: K={cal['K']} "
+                  f"(greedy acceptance {cal['greedy_acceptance_at_K']})")
+        return cal
     if os.path.exists(p) and not force:
         cal = json.load(open(p))
         if verbose:

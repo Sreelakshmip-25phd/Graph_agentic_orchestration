@@ -99,6 +99,16 @@ PROFILES = {
     "medium": {"data": "real", "n_requests": 6000, "n_zones": 10,
                "seeds": [0, 1, 2, 3, 4], "llm": "real", "n_devices": 1200,
                "horizon_s": HORIZON_S},
+    # twoday: the scale study (GRAPH_STUDY.md, "Two-day scale study") - the
+    # medium day exactly (its workloads, scenario and K), then a second day of
+    # the same world; the memories keep what they learned on day 1.
+    "twoday": {"data": "real", "n_requests": 12000, "requests_per_day": 6000, "days": 2,
+               "day1_from": "medium", "n_zones": 10, "seeds": [0, 1, 2, 3, 4],
+               "llm": "real", "n_devices": 1200, "horizon_s": 2 * HORIZON_S},
+    # smoke2d: the same on the smoke profile (synthetic data, mock LLM; checks only)
+    "smoke2d": {"data": "synthetic", "n_requests": 1200, "requests_per_day": 600, "days": 2,
+                "day1_from": "smoke", "n_zones": 4, "seeds": [0, 1], "llm": "mock",
+                "n_devices": 120, "horizon_s": 2 * 6 * 3600.0},
     # large: the scale study (GRAPH_STUDY.md, "Scale to 10,000 requests") -
     # the medium day with 10,000 requests and the same 1 device per 5
     # requests; load is recalibrated to the same greedy-acceptance band.

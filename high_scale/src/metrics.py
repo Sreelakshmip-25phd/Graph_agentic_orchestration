@@ -375,7 +375,47 @@ def compute(tel, n_bins=24):
                                          "slm_fresh", "llm_fresh", "slm_cached_disk",
                                          "llm_cached_disk")}}
     _extended(tel, R, S, series, tables, edges, b, n_bins)
+    _by_day(tel, R, S, tables)
     return {"scalars": S, "series": series, "tables": tables}
+
+
+def _by_day(tel, R, S, tables):
+    """Multi-day workloads (twoday profile): the main metrics per simulated
+    day, as day<d>_<metric>. A request belongs to the day it was sent on."""
+    wm = tel.meta.get("workload") or {}
+    days, day_s = int(wm.get("days") or 1), wm.get("day_s")
+    if days < 2 or not day_s:
+        return
+    snaps = tel.snapshots
+    st_t = np.array([x.t for x in snaps]) if snaps else np.array([])
+    tables["by_day"] = {}
+    for d in range(1, days + 1):
+        lo, hi = (d - 1) * day_s, d * day_s
+        rs = [r for r in R if lo <= r.send_time < hi]
+        if not rs:
+            continue
+        g = _group(rs)
+        E = [r for r in rs if r.escalated]
+        acc = [r for r in rs if r.accepted]
+        n = len(rs)
+        g["completion"] = sum(r.end_cause == "completed" for r in rs) / n
+        g["escalation_rate"] = len(E) / n
+        g["completed_correct_escalated"] = _rate(
+            sum(r.end_cause == "completed" and bool(r.service_type_correct) for r in E), len(E))
+        g["tokens_per_req"] = float(np.mean([sum(r.tokens[ro][io] for ro in ("slm", "llm")
+                                                 for io in ("in", "out")) for r in rs]))
+        g["slm_per_req"] = sum(invocations(r)[0] for r in rs) / n
+        g["cache_hit_rate"] = sum(r.translation_source == "cache" for r in rs) / n
+        g["mem_failed_per_100esc"] = (100.0 * sum(r.mem_failed for r in E) / len(E)) if E else None
+        g["mem_overhead_ms_per_req"] = (sum(r.mem_overhead_ms for r in E if r.mem_consulted) / n
+                                        if tel.meta.get("mem_cost_logged") else None)
+        g["lat_setup_p99"] = _pct([_setup_ms(r) for r in acc], 99)
+        if len(st_t):
+            i = int(np.searchsorted(st_t, hi, side="right")) - 1
+            g["memory_size_at_end"] = float(snaps[max(i, 0)].data.get("memory_cases", 0))
+        tables["by_day"][str(d)] = g
+        for k, v in g.items():
+            S[f"day{d}_{k}"] = v
 
 
 # ===========================================================================

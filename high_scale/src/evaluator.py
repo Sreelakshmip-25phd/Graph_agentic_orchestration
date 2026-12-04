@@ -18,6 +18,7 @@ per call regardless.
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -228,6 +229,17 @@ def run_one(ctx, name, seed, force=False):
     # sweep of label "medium" would read and append to the main run's cache files
     prof_dir = f"{ctx.profile}__{RESULTS_TAG}" if RESULTS_TAG else ctx.profile
     cache_root = os.path.join(LLM_CACHE_DIR, prof_dir, name, f"seed{seed}")
+    base = SB.base_profile(ctx.profile)
+    if base and not os.path.exists(cache_root):
+        # a later day of `base`: start from base's answers for this system and
+        # seed, so day 1 replays base's run exactly (same prompts -> same
+        # answers) and only day 2 needs new model calls. A cached answer is
+        # still counted as an invocation, as in every run.
+        src = os.path.join(LLM_CACHE_DIR, f"{base}__{RESULTS_TAG}" if RESULTS_TAG else base,
+                           name, f"seed{seed}")
+        if os.path.isdir(src):
+            shutil.copytree(src, cache_root)
+            print(f"  LLM cache for {name} seed {seed} started from {base}'s", flush=True)
     tel = simulate(ctx, name, wl, seed, cache_root)
     tp = os.path.join(d, f"seed{seed}.telemetry.jsonl.gz")
     tel.dump(tp + ".tmp")

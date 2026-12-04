@@ -37,6 +37,14 @@ Reads results/<profile>/runs/{full_graph,full,no_memory}/seed*.metrics.json
   Only profiles on the 24 h day enter the trend (quick, a compressed day,
   is listed but not fitted).
 
+  For a multi-day profile (twoday) also, at the end of summary.md:
+    two_day.csv              each system per day; the graph - flat gap on
+                             day 1 and day 2 and its change (paired by seed,
+                             Holm over H1-H3); memory growth (H4)
+    reproduction_day1.csv    day 1 against the one-day run it continues
+    fig_two_day.png          LLM calls / escalation, memory share, correct
+                             completion and memory size, day 1 vs day 2
+
     python scripts/graph_study.py --profile medium
     python scripts/graph_study.py --profile medium --exp1 ../../Edge-Orch-v2/results/medium/runs
     python scripts/graph_study.py --scale small,medium,large
@@ -317,6 +325,9 @@ def main():
 
     md += _splits(runs, present, out)
     md += _net_value(runs, present, out)
+    from config import PROFILES
+    if PROFILES.get(a.profile, {}).get("days", 1) > 1:
+        md += _two_day(runs, present, out, a.profile)
     open(os.path.join(out, "summary.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
     _figures(runs, present, out)
     _figures_extended(runs, present, out)
@@ -565,6 +576,191 @@ def _net_value(runs, present, out):
            "The measured setup-latency saving already includes every cost and is the check on it."]
     _csv(os.path.join(out, "net_value.csv"), rows)
     return md
+
+
+# --- two-day scale study: day 2 against day 1 ----------------------------------------------
+# (suffix of day<d>_<suffix>, label, scale, better, hypothesis)
+DAY_METRICS = [
+    ("llm_per_escalation", "LLM calls / escalation", 1, "lower", "H1"),
+    ("memory_share", "Esc. decided by memory (pp)", 100, "higher", "H2"),
+    ("completed_correct", "Completed, correct type (pp)", 100, "higher", "H3"),
+    ("_net_ms", "Net time saved by graph over flat (ms / req)", 1, "higher", "H5"),
+    ("llm_per_req", "LLM calls / req", 1, "lower", ""),
+    ("tokens_per_req", "Tokens / req", 1, "lower", ""),
+    ("lat_setup_mean", "Setup latency mean (ms)", 1, "lower", ""),
+    ("lat_setup_p95", "Setup latency p95 (ms)", 1, "lower", ""),
+    ("completed_correct_escalated", "Escalated: completed, correct type (pp)", 100, "higher", ""),
+    ("lost_after_accept", "Lost after acceptance (pp)", 100, "lower", ""),
+    ("mem_failed_per_100esc", "Failed memory tries / 100 esc.", 1, "lower", ""),
+    ("acceptance", "Accepted (pp)", 100, "higher", ""),
+]
+DAY_PRIMARY = ["llm_per_escalation", "memory_share", "completed_correct"]
+DAY_CONTEXT = [("escalation_rate", "Escalations / req", 1), ("cache_hit_rate", "Intent-cache hits (%)", 100),
+               ("n", "Requests", 1), ("memory_size_at_end", "Memory size at end of day", 1)]
+
+
+def _day_val(v, d, key, base=None):
+    """Per-day value of one run; '_net_ms' needs the flat run of the same seed."""
+    if key == "_net_ms":
+        if base is None:
+            return None
+        lx, ly = v.get(f"day{d}_llm_per_req"), base.get(f"day{d}_llm_per_req")
+        ms = base.get("lat_memory_vs_llm_decision_b_mean") or v.get("lat_memory_vs_llm_decision_b_mean")
+        ox, oy = v.get(f"day{d}_mem_overhead_ms_per_req"), base.get(f"day{d}_mem_overhead_ms_per_req")
+        if None in (lx, ly, ms, ox, oy):
+            return None
+        return (ly - lx) * ms - (ox - oy)
+    return v.get(f"day{d}_{key}")
+
+
+def _two_day(runs, present, out, profile):
+    """Pre-registered two-day test (GRAPH_STUDY.md): does the graph - flat
+    gap grow from day 1 to day 2 (6,000 -> 12,000 requests of experience,
+    everything else the same)? Per seed: change = gap(day 2) - gap(day 1);
+    mean, 95% CI, paired t-test; Holm over H1-H3."""
+    md = ["", "## Two-day scale study: day 1 vs day 2 (same day, same load, same resources)", ""]
+    if not {"full_graph", "full"} <= set(present):
+        return md + ["(needs graph and flat runs)"]
+    G, F = runs["full_graph"], runs["full"]
+    seeds = sorted(set(G) & set(F))
+    md += ["### Each system per day (mean ± 95% CI over seeds)", "",
+           "| metric | " + " | ".join(f"{LABEL[s]} day 1 | {LABEL[s]} day 2" for s in present) + " |",
+           "|---|" + "---|" * (2 * len(present))]
+    rows = []
+    for key, lab, sc, *_ in [m for m in DAY_METRICS if m[0] != "_net_ms"] + DAY_CONTEXT:
+        cells = []
+        for s in present:
+            for d in (1, 2):
+                m, h, _ = ci([_day_val(v, d, key) for v in runs[s].values()])
+                cells.append(fmt(m, h, sc))
+                rows.append({"table": "per_system", "system": LABEL[s], "day": d, "metric": key,
+                             "mean": None if m is None else m * sc, "ci95": None if h is None else h * sc})
+        md.append(f"| {lab} | " + " | ".join(cells) + " |")
+    # gap per day and its change
+    res = {}
+    for key, lab, sc, better, hyp in DAY_METRICS:
+        g1 = [_gap_day(G[k], F[k], 1, key) for k in seeds]
+        g2 = [_gap_day(G[k], F[k], 2, key) for k in seeds]
+        ch = [None if x is None or y is None else y - x for x, y in zip(g1, g2)]
+        xs = [c for c in ch if c is not None]
+        m, h, n = ci(xs)
+        p = float(stats.ttest_1samp(xs, 0.0).pvalue) if n >= 2 and not np.allclose(xs, xs[0]) else None
+        res[key] = (g1, g2, m, h, n, p)
+    hp = holm({k: res[k][5] for k in DAY_PRIMARY})
+    md += ["", "### Graph - flat gap on each day, and its change (day 2 - day 1, paired by seed)", "",
+           "Verdict: a significant change (Holm p for H1-H3, else p < 0.05) in graph's favour = "
+           "'grows for graph', against = 'shrinks', otherwise 'no clear change'.", "",
+           "| hyp. | metric (graph - flat) | gap day 1 | gap day 2 | change | p | p (Holm) | verdict |",
+           "|---|---|---|---|---|---|---|---|"]
+    for key, lab, sc, better, hyp in DAY_METRICS:
+        g1, g2, m, h, n, p = res[key]
+        m1, h1, _ = ci(g1)
+        m2, h2, _ = ci(g2)
+        toward = None if m is None else ((m < 0) if better == "lower" else (m > 0))
+        pv = hp.get(key, p)
+        verdict = "no clear change" if pv is None or pv >= 0.05 else (
+            "grows for graph" if toward else "shrinks")
+        md.append(f"| {hyp} | {lab} | {fmt(m1, h1, sc)} | {fmt(m2, h2, sc)} | {fmt(m, h, sc)} | "
+                  + ("" if p is None else f"{p:.3g}") + " | "
+                  + (f"{hp[key]:.3g}" if key in hp else "") + f" | {verdict} |")
+        rows.append({"table": "gap", "hypothesis": hyp, "metric": key, "label": lab,
+                     "gap_day1": None if m1 is None else m1 * sc, "gap_day1_ci95": None if h1 is None else h1 * sc,
+                     "gap_day2": None if m2 is None else m2 * sc, "gap_day2_ci95": None if h2 is None else h2 * sc,
+                     "change": None if m is None else m * sc, "change_ci95": None if h is None else h * sc,
+                     "n_seeds": n, "p": p, "p_holm": hp.get(key), "verdict": verdict})
+    # H4: memory growth from end of day 1 to end of day 2
+    md += ["", "### H4: memory size and lookup time", "",
+           "| system | size end of day 1 | size end of day 2 | day 2 / day 1 | lookup ms (mean, whole run) |",
+           "|---|---|---|---|---|"]
+    for s in ("full_graph", "full"):
+        a1 = [v.get("day1_memory_size_at_end") for v in runs[s].values()]
+        a2 = [v.get("day2_memory_size_at_end") for v in runs[s].values()]
+        ratio = [y / x for x, y in zip(a1, a2) if x and y is not None]
+        lk = ci([v.get("mem_lookup_ms_mean") for v in runs[s].values()])
+        md.append(f"| {LABEL[s]} ({'routes' if s == 'full_graph' else 'cases'}) | {fmt(*ci(a1)[:2], 1)} | "
+                  f"{fmt(*ci(a2)[:2], 1)} | {fmt(*ci(ratio)[:2], 1)} | {fmt(lk[0], lk[1], 1)} |")
+        rows.append({"table": "H4", "system": LABEL[s], "size_day1": ci(a1)[0], "size_day2": ci(a2)[0],
+                     "growth_ratio": ci(ratio)[0], "growth_ratio_ci95": ci(ratio)[1], "lookup_ms": lk[0]})
+    md += ["", "Day 1 is the medium day exactly; LLM calls for re-planning a day-1 service after "
+           "midnight are charged to that (day-1) request, as in every run."]
+    md += _day1_reproduction(runs, profile, out)
+    _csv(os.path.join(out, "two_day.csv"), rows)
+    _fig_two_day(runs, present, out)
+    return md
+
+
+def _gap_day(x, y, d, key):
+    if key == "_net_ms":
+        return _day_val(x, d, key, base=y)
+    a, b = _day_val(x, d, key), _day_val(y, d, key)
+    return None if a is None or b is None else a - b
+
+
+def _day1_reproduction(runs, profile, out):
+    """Day 1 of the two-day run against the one-day run it continues: every
+    day-1 decision is made with the same history, so these should agree
+    (up to re-planning after midnight, which only the two-day run has)."""
+    from config import PROFILES
+    base = PROFILES[profile].get("day1_from")
+    if not base:
+        return []
+    ref = load(base)
+    pairs = (("day1_acceptance", "acceptance_rate"), ("day1_completed_correct", "completed_correct_rate"),
+             ("day1_llm_per_escalation", "llm_per_escalation"),
+             ("day1_memory_share", "memory_share_of_escalations"), ("day1_escalation_rate", "escalation_rate"))
+    rows = []
+    for s in SYSTEMS:
+        for k in sorted(set(runs.get(s, {})) & set(ref.get(s, {}))):
+            for a, b in pairs:
+                x, y = runs[s][k].get(a), ref[s][k].get(b)
+                rows.append({"system": s, "seed": k, "metric": b, f"{base}": y, "day1": x,
+                             "abs_diff": None if x is None or y is None else abs(x - y)})
+    if not rows:
+        return ["", f"(day-1 reproduction: no {base} runs on this machine)"]
+    _csv(os.path.join(out, "reproduction_day1.csv"), rows)
+    worst = {}
+    for r in rows:
+        if r["abs_diff"] is not None:
+            worst[(r["system"], r["metric"])] = max(worst.get((r["system"], r["metric"]), 0), r["abs_diff"])
+    md = ["", f"### Day-1 reproduction against {base} (largest |difference| over seeds)", "",
+          "| system | " + " | ".join(b for _, b in pairs) + " |", "|---|" + "---|" * len(pairs)]
+    for s in SYSTEMS:
+        if any(k[0] == s for k in worst):
+            md.append(f"| {LABEL[s]} | " + " | ".join(
+                "n/a" if (s, b) not in worst else f"{worst[(s, b)]:.4f}" for _, b in pairs) + " |")
+    return md
+
+
+def _fig_two_day(runs, present, out):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
+    panels = [("llm_per_escalation", "LLM calls / escalation", 1),
+              ("memory_share", "Esc. decided by memory (%)", 100),
+              ("completed_correct", "Completed, correct type (%)", 100),
+              ("memory_size_at_end", "Memory size at end of day", 1)]
+    fig, axes = plt.subplots(1, 4, figsize=(14.0, 3.3))
+    for ax, (key, lab, sc) in zip(axes, panels):
+        for i, s in enumerate(present):
+            if key in ("memory_share", "memory_size_at_end") and s == "no_memory":
+                continue
+            ms, hs = [], []
+            for d in (1, 2):
+                m, h, _ = ci([v.get(f"day{d}_{key}") for v in runs[s].values()])
+                ms.append(np.nan if m is None else m * sc)
+                hs.append(0 if h is None else h * sc)
+            ax.errorbar(np.array([1, 2]) + (i - 1) * 0.04, ms, yerr=hs, color=COLOR[s], lw=2,
+                        marker="o", capsize=3, label=LABEL[s])
+        ax.set_xticks([1, 2])
+        ax.set_xticklabels(["day 1", "day 2\n(memory carries over)"])
+        ax.set_xlim(0.7, 2.3)
+        ax.set_ylabel(lab)
+        ax.grid(axis="y", color="#dddddd", lw=0.6)
+    axes[0].legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(os.path.join(out, "fig_two_day.png"), dpi=200)
+    plt.close(fig)
 
 
 # --- scale: the same study at several workload sizes --------------------------------------

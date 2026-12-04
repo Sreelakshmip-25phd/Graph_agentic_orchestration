@@ -198,73 +198,81 @@ python scripts\graph_study.py --scale quick,small,medium
 Push the new outputs as before, plus `results/scale_study` and the other
 profiles' `seed*.metrics.json` if they were run.
 
-## Scale to 10,000 requests (pre-registered 2026-12-04, before any `large` run)
+## Scale study: two days (pre-registered 2026-12-04, before any `twoday` run)
 
 **Question.** Does graph memory's advantage over flat memory grow as the
-same system handles more requests? Earlier sizes could not say: quick
-compresses the day into 3 h, small had 3 seeds, and only medium showed a
-difference.
+same system handles more requests, with everything else the same?
 
-**Design.** Three sizes on the same 24 h Milan day, the same 10 zones and
-50 nodes, the same models, graph weights and reuse bar (nothing tuned), the
-same 1 device per 5 requests, seeds 0-4 at every size:
+**Why not more requests in one day.** A `large` profile (10,000 requests in
+the 24 h day, 2,000 devices) was built first. Its load check showed the
+problem: on a fixed day, more requests means either shorter services or
+more load. Calibration gave large K = 64 (greedy acceptance 0.804) against
+medium's K = 96 (0.857), and small had K = 1,024 (services about 11x
+longer than medium's, 0.813). So a quick / small / medium / large ladder
+compares service length and load as much as experience. `large` stays in
+`config.py` but is not run.
 
-| profile | requests | devices | seeds |
-|---|---|---|---|
-| small | 2,000 | 400 | 0-4 (3 and 4 added) |
-| medium | 6,000 | 1,200 | 0-4 (done) |
-| large (new) | 10,000 | 2,000 | 0-4 |
+**Design.** `twoday` = the medium day exactly, then a second day of the
+same world; the memories keep everything they learned on day 1.
 
-Each size's load is calibrated as before (service lifetimes scaled by K so
-that a greedy placer accepts 80-90%), so the nodes are about as busy at
-every size and only the amount of experience grows. `scale.md` reports K,
-the share of requests arriving at >= 85% utilisation, escalations per
-request and intent-cache hits and evictions per size, to show this.
-Acceptance is not expected to change; the study is about cost (LLM calls)
-and decision quality. Quick is listed but not fitted (compressed day).
-
-**Hypotheses** (graph - flat at 10,000 requests, and the trend):
-
-| | prediction | at 6,000 |
+| | day 1 | day 2 |
 |---|---|---|
-| H1 | fewer LLM calls per escalation, by more than at 6,000 | -0.029 |
-| H2 | a larger share of escalations decided by memory | +3.8 pp |
-| H3 | higher correct-type completion | +1.5 pp |
-| H4 | graph memory grows much more slowly than flat (growth exponent well below flat's); graph lookup stays < 1 ms | 285 routes vs 1,591 cases |
-| H5 | more net time saved per request by graph over flat | +8.1 ms |
+| requests | medium's workload file, unchanged (6,000) | 6,000, fresh draw (seed + 1000) |
+| arrival curve, zone mix, surge | Milan day | the same daily structure |
+| devices | 1,200 | the same devices: same home zones, start where day 1 ended, keep their phrasing habits |
+| service types | newcomers ramp in during the day | the day-1 newcomers are fully ramped (world hour + 24); crowd_safety stays registered |
+| phrasing pools | widen during the day | fully open (continue from the end of day 1) |
+| failures | medium's | fresh draw from the same Google-trace model |
+| zones, nodes, K, models, memory settings | medium's (copied from `results/medium/scenario`) | the same |
 
-**Test.** Per seed, fit the graph - flat gap on log2(requests) over 2k, 6k
-and 10k; the slope is the change in the gap per doubling of requests. Report
-the mean slope, its 95% CI and a one-sample t-test against 0, Holm-corrected
-over H1-H3. A significant slope in graph's favour = "grows for graph"; no
-significant slope with the 10k gap about equal to the 6k gap = plateau; a
-significant slope against graph = "shrinks". All three are reported as found.
-Secondary (no correction): LLM calls per request, LLM calls per escalation
-and memory share after 300 escalations, tokens per request, setup latency
-mean and p95, escalated correct completion, losses after acceptance, failed
-memory tries, acceptance.
+Day 1 is therefore a replay of the medium run: each system's LLM disk cache
+starts as a copy of its medium cache, so day 1 costs almost no GPU time and
+gives the same answers. `reproduction_day1.csv` checks it. On the smoke
+check, acceptance, memory share and escalation rate matched exactly; only
+services still running at midnight can differ (a day-2 failure can displace
+them, and their re-planning is charged to the day-1 request).
+
+**Hypotheses** (graph - flat gap, day 2 against day 1):
+
+| | prediction |
+|---|---|
+| H1 | the gap in LLM calls per escalation widens (graph saves more on day 2) |
+| H2 | the gap in escalations decided by memory widens |
+| H3 | graph's correct-type completion gain is at least as large on day 2 |
+| H4 | from end of day 1 to end of day 2, graph memory grows much less than flat (size ratio), and graph lookup stays < 1 ms |
+| H5 | graph's net time saved over flat (LLM time avoided minus memory overhead, per request) grows |
+
+**Test.** Per seed: change = gap(day 2) - gap(day 1). Mean, 95% CI and a
+paired t-test against 0 over the 5 seeds; Holm over H1-H3. A significant
+change in graph's favour = "grows for graph"; otherwise "no clear change"
+(the gap holds) or "shrinks". All are reported as found. Acceptance is not
+expected to move; secondary metrics (no correction): LLM calls and tokens
+per request, setup latency mean and p95, escalated correct completion,
+losses after acceptance, failed memory tries, acceptance. Context columns:
+escalations per request, intent-cache hit rate, requests per day.
 
 **Run it** (after the medium study; model servers running as in step 3).
-Check the new workload first (phases 1-3 only, no model calls; prints K):
+Build the two-day workloads (minutes, no model calls; prints the inherited
+K, which must be medium's 96):
 ```powershell
-python main.py --profile large --systems graph_study --to 3
+python main.py --profile twoday --systems graph_study --to 3
 ```
-Then the study (3 systems x 5 seeds; estimated 8-12 h; resumes after an
+The study (3 systems x 5 seeds; day 1 comes from the medium caches, so
+about the GPU time of one medium study, ~5-8 h; resumes after an
 interruption):
 ```powershell
-python main.py --profile large --systems graph_study
+python main.py --profile twoday --systems graph_study
 ```
-The two missing small seeds (about 2 h):
+Analysis (writes `results/twoday/graph_study/`, including `two_day.csv`,
+`reproduction_day1.csv` and `fig_two_day.png`; the two-day tables are at
+the end of `summary.md`):
 ```powershell
-python main.py --profile small --systems graph_study --seeds 3,4
+python scripts\graph_study.py --profile twoday
 ```
-Analysis:
-```powershell
-python scripts\graph_study.py --profile large
-```
-```powershell
-python scripts\graph_study.py --scale small,medium,large
-```
-`--scale` stops without writing anything if a listed profile has no runs on
-the machine. Outputs in `results/scale_study/`: `scale.md/.csv` (per-size
-tables and the load check), `trend.md/.csv` (H1-H5), `fig_gap_vs_scale.png`.
+
+### Earlier plan, not run: 10,000 requests in one day
+
+Kept for the record (see above for why it was replaced). It would have used
+`python main.py --profile large --systems graph_study` and
+`python scripts\graph_study.py --scale small,medium,large`; `--scale` and its
+trend test (`trend.md`, `fig_gap_vs_scale.png`) remain available.
