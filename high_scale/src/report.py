@@ -268,6 +268,8 @@ def fig_setup_latency(plt, runs, seeds, systems, path, tag):
 # --- entry point --------------------------------------------------------------------
 EXPERIMENT = {
     "medium": "Experiment 1 - main campaign: 6,000 requests over a 24 h day, 5 seeds",
+    "large": ("Scale study - 10,000 requests over the same 24 h day, 2,000 devices, 5 seeds "
+              "(graph vs flat vs no memory only)"),
     "quick": ("Experiment 2 - agentic baselines: 1,000 requests over a compressed 3 h day "
               "(compare numbers only within this experiment)"),
 }

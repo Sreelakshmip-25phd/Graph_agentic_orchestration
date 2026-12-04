@@ -23,12 +23,23 @@ Reads results/<profile>/runs/{full_graph,full,no_memory}/seed*.metrics.json
   fig_warm_start.png         LLM calls and memory share vs escalations handled
   fig_acceptance_vs_load.png acceptance per load level
 
-  With --scale quick,small,medium also results/scale_study/ (the main
-  metrics and graph - flat per profile, i.e. per workload size).
+  With --scale small,medium,large also results/scale_study/:
+    scale.csv / scale.md     the main metrics and graph - flat per profile
+                             (workload size), plus a load check per profile
+                             (K, greedy acceptance, share of requests arriving
+                             at >= 85% utilisation, escalations / req, intent
+                             cache hits and evictions)
+    trend.csv / trend.md     per seed, the slope of the graph - flat gap
+                             against log2(requests) (= change per doubling),
+                             mean, 95% CI, t-test; Holm over H1-H3; memory
+                             growth exponents (H4); net time saved (H5)
+    fig_gap_vs_scale.png     the gaps and memory sizes against requests
+  Only profiles on the 24 h day enter the trend (quick, a compressed day,
+  is listed but not fitted).
 
     python scripts/graph_study.py --profile medium
     python scripts/graph_study.py --profile medium --exp1 ../../Edge-Orch-v2/results/medium/runs
-    python scripts/graph_study.py --scale quick,medium
+    python scripts/graph_study.py --scale small,medium,large
 """
 import argparse
 import glob
@@ -114,6 +125,8 @@ def load(profile):
             ft, fo = st.get("g_mem_first_try", 0), st.get("g_mem_first_ok", 0)
             tt, to = st.get("g_mem_try", 0), st.get("g_mem_try_ok", 0)
             esc = st.get("g_escalations", 0)
+            v["cache_evictions"] = st.get("cache_evictions")
+            v["cache_entries"] = st.get("cache_entries")
             if s != "no_memory":
                 v["mem_first_precision"] = fo / ft if ft else None
                 v["mem_try_precision"] = to / tt if tt else None
@@ -563,17 +576,63 @@ SCALE_METRICS = [("acceptance_rate", "Accepted (%)", 100), ("completed_correct_r
                  ("memory_size_end", "Memory size at end", 1)]
 
 
+LOAD_BANDS = ["lt50", "50_70", "70_85", "ge85"]
+
+
+def _calibration(prof):
+    p = os.path.join(results_dir(prof), "scenario", "calibration.json")
+    if not os.path.exists(p):
+        return {}
+    c = json.load(open(p))
+    return {"K": c.get("K"), "greedy_acceptance": c.get("greedy_acceptance_at_K")}
+
+
+def _load_check(runs, prof):
+    """Is the load comparable across sizes? Per profile: K and the greedy
+    acceptance it was calibrated to, and (flat system, mean over seeds) the
+    share of requests arriving with the cluster >= 85% busy, escalations per
+    request, intent-cache hit rate and evictions."""
+    cal = _calibration(prof)
+    sysname = "full" if runs.get("full") else next(iter(runs))
+    vs = list(runs[sysname].values())
+
+    def busy(v):
+        ns = [v.get(f"load_util_{b}_n") for b in LOAD_BANDS]
+        if any(n is None for n in ns) or not sum(ns):
+            return None
+        return ns[-1] / sum(ns)
+    out = {"K": cal.get("K"), "greedy_acceptance": cal.get("greedy_acceptance"),
+           "busy_share": ci([busy(v) for v in vs])[0],
+           "escalations_per_req": ci([v.get("escalation_rate") for v in vs])[0],
+           "cache_hit_rate": ci([v.get("cache_hit_rate") for v in vs])[0],
+           "cache_evictions": ci([v.get("cache_evictions") for v in vs])[0],
+           "seeds": len(vs)}
+    return out
+
+
+def _f(x, nd=3, sc=1):
+    return "n/a" if x is None else f"{x * sc:.{nd}f}"
+
+
+def _pct(x):
+    return "n/a" if x is None else f"{100 * x:.1f}%"
+
+
 def _scale(profiles):
     from config import PROFILES
     rows, md = [], ["# Graph vs flat vs no memory across workload sizes", ""]
+    all_runs, loads = {}, {}
     for prof in profiles:
         runs = load(prof)
         present = [s for s in SYSTEMS if runs.get(s)]
         if not present:
-            md += [f"(no runs for profile {prof})", ""]
-            continue
-        nreq = PROFILES.get(prof, {}).get("n_requests")
-        md += [f"## {prof} ({nreq} requests, seeds {sorted(runs[present[0]])})", "",
+            sys.exit(f"no runs for profile {prof} under {results_dir(prof)}/runs - nothing written "
+                     "(run it first, or leave it out of --scale)")
+        all_runs[prof] = runs
+        cfg = PROFILES.get(prof, {})
+        nreq = cfg.get("n_requests")
+        md += [f"## {prof} ({nreq} requests, {cfg.get('n_devices')} devices, "
+               f"{cfg.get('horizon_s', 0) / 3600:.0f} h day, seeds {sorted(runs[present[0]])})", "",
                "| metric | " + " | ".join(LABEL[s] for s in present) + " | graph - flat | p |",
                "|---|" + "---|" * (len(present) + 2)]
         for key, lab, sc in SCALE_METRICS:
@@ -590,12 +649,212 @@ def _scale(profiles):
                       + " | " + ("" if pr is None else fmt(pr["diff"], pr["ci"], sc)) + " | "
                       + ("" if pr is None else f"{pr['p']:.3g}") + " |")
         md.append("")
+        loads[prof] = _load_check(runs, prof)
+        for k, val in loads[prof].items():
+            rows.append({"profile": prof, "n_requests": nreq, "metric": f"load_{k}", "full_mean": val})
+    if loads:
+        md += ["## Load check (is the load comparable across sizes?)", "",
+               "| profile | requests | devices | K | greedy acceptance at K | requests arriving at >= 85% "
+               "utilisation | escalations / req | intent-cache hit rate | intent-cache evictions |",
+               "|---|---|---|---|---|---|---|---|---|"]
+        for prof, L in loads.items():
+            cfg = PROFILES.get(prof, {})
+            md.append(f"| {prof} | {cfg.get('n_requests')} | {cfg.get('n_devices')} | {_f(L['K'], 3)} | "
+                      f"{_pct(L['greedy_acceptance'])} | {_pct(L['busy_share'])} | "
+                      f"{_f(L['escalations_per_req'])} | {_pct(L['cache_hit_rate'])} | "
+                      f"{_f(L['cache_evictions'], 0)} |")
+        md += ["", "K = lifetime scale chosen by calibration so that a greedy placer accepts 80-90% "
+               "(n/a when results/<profile>/scenario/calibration.json is not on this machine). "
+               "Utilisation, escalations and cache columns: flat system, mean over seeds.", ""]
     out = os.path.join(os.path.dirname(results_dir(profiles[0])), "scale_study")
     os.makedirs(out, exist_ok=True)
+    md += _trend(all_runs, out)
     _csv(os.path.join(out, "scale.csv"), rows)
     open(os.path.join(out, "scale.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
     print("\n".join(md))
     print(f"written to {out}/")
+
+
+# graph - flat gap against workload size. (key, label, scale, better, hypothesis)
+TREND = [
+    ("llm_per_escalation", "LLM calls / escalation", 1, "lower", "H1"),
+    ("memory_share_of_escalations", "Esc. decided by memory (pp)", 100, "higher", "H2"),
+    ("completed_correct_rate", "Completed, correct type (pp)", 100, "higher", "H3"),
+    ("_net_ms_vs_flat", "Net time saved by graph over flat (ms / req)", 1, "higher", "H5"),
+    ("llm_invocations_per_req", "LLM calls / req", 1, "lower", ""),
+    ("warm_late_llm_per_esc", "LLM calls / escalation after 300 esc.", 1, "lower", ""),
+    ("warm_late_memory_share", "Esc. decided by memory after 300 esc. (pp)", 100, "higher", ""),
+    ("tokens_per_req_all", "Tokens / req", 1, "lower", ""),
+    ("lat_setup_mean", "Setup latency mean (ms)", 1, "lower", ""),
+    ("lat_setup_p95", "Setup latency p95 (ms)", 1, "lower", ""),
+    ("completed_correct_escalated", "Escalated: completed, correct type (pp)", 100, "higher", ""),
+    ("fail_rate_after_accept", "Lost after acceptance (pp)", 100, "lower", ""),
+    ("mem_failed_tries_per_100esc", "Failed memory tries / 100 esc.", 1, "lower", ""),
+    ("acceptance_rate", "Accepted (pp)", 100, "higher", ""),
+]
+TREND_PRIMARY = ["llm_per_escalation", "memory_share_of_escalations", "completed_correct_rate"]
+
+
+def _net_vs_flat(x, y):
+    """Graph run x against flat run y of the same seed: LLM time avoided
+    (calls saved x flat's mean LLM decision latency) minus graph's extra
+    memory overhead. Same definition as net_value.csv, graph vs flat."""
+    lx, ly = x.get("llm_invocations_per_req"), y.get("llm_invocations_per_req")
+    ms = y.get("lat_memory_vs_llm_decision_b_mean") or x.get("lat_memory_vs_llm_decision_b_mean")
+    ox, oy = x.get("mem_overhead_ms_per_req"), y.get("mem_overhead_ms_per_req")
+    if None in (lx, ly, ms, ox, oy):
+        return None
+    return (ly - lx) * ms - (ox - oy)
+
+
+def _gap(x, y, key):
+    if key == "_net_ms_vs_flat":
+        return _net_vs_flat(x, y)
+    a, b = x.get(key), y.get(key)
+    return None if a is None or b is None else a - b
+
+
+def _slope_stats(per_seed):
+    """per_seed: {seed: [(log2 n, value), ...]} -> slopes, mean, CI, p."""
+    sl = []
+    for pts in per_seed.values():
+        pts = [(u, w) for u, w in pts if w is not None]
+        if len(pts) >= 2 and len({u for u, _ in pts}) >= 2:
+            sl.append(float(np.polyfit([u for u, _ in pts], [w for _, w in pts], 1)[0]))
+    m, h, n = ci(sl)
+    p = float(stats.ttest_1samp(sl, 0.0).pvalue) if n >= 2 and not np.allclose(sl, sl[0]) else None
+    return {"slope": m, "ci": h, "n": n, "p": p}
+
+
+def _trend(all_runs, out):
+    """Pre-registered test (GRAPH_STUDY.md): does the graph - flat gap grow
+    with the number of requests? Per seed (seeds present at every size, both
+    systems), fit gap ~ log2(requests); report the mean slope (= change in the
+    gap per doubling of requests), its 95% CI and a one-sample t-test; Holm
+    over H1-H3. H4: memory size growth exponent per system (slope of
+    log size on log requests; 1 = grows like the requests)."""
+    from config import PROFILES, HORIZON_S
+    profs = [p for p in all_runs if PROFILES.get(p, {}).get("horizon_s") == HORIZON_S
+             and {"full_graph", "full"} <= set(all_runs[p])]
+    skipped = [p for p in all_runs if p not in profs]
+    md = ["## Trend: does the graph - flat gap grow with workload size?", ""]
+    if len(profs) < 2:
+        return md + ["(needs at least two 24 h profiles with graph and flat runs)", ""]
+    profs.sort(key=lambda p: PROFILES[p]["n_requests"])
+    nreq = {p: PROFILES[p]["n_requests"] for p in profs}
+    seeds = sorted(set.intersection(*[set(all_runs[p]["full_graph"]) & set(all_runs[p]["full"])
+                                      for p in profs]))
+    md += [f"Sizes: {', '.join(f'{p} ({nreq[p]})' for p in profs)}; seeds in every size: {seeds}."
+           + (f" Not fitted: {', '.join(skipped)} (not the 24 h day, or no graph/flat runs)." if skipped else ""),
+           "Slope = change in the graph - flat gap per doubling of requests (fit per seed, then mean "
+           "± 95% CI, t-test against 0). Verdict: a significant slope (Holm p for H1-H3, else p < 0.05) "
+           "in graph's favour = 'grows for graph', against = 'shrinks', otherwise 'no clear trend'.", "",
+           "| hyp. | metric (graph - flat) | " + " | ".join(f"gap at {nreq[p]}" for p in profs)
+           + " | slope per doubling | p | p (Holm) | verdict |",
+           "|---|---|" + "---|" * (len(profs) + 4)]
+    rows, res = [], {}
+    for key, lab, sc, better, hyp in TREND:
+        gaps = {p: [_gap(all_runs[p]["full_graph"][k], all_runs[p]["full"][k], key) for k in seeds]
+                for p in profs}
+        per_seed = {k: [(np.log2(nreq[p]), gaps[p][i]) for p in profs] for i, k in enumerate(seeds)}
+        st = _slope_stats(per_seed)
+        res[key] = (gaps, st)
+    hp = holm({k: res[k][1]["p"] for k in TREND_PRIMARY})
+    for key, lab, sc, better, hyp in TREND:
+        gaps, st = res[key]
+        cells = []
+        for p in profs:
+            m, h, _ = ci(gaps[p])
+            cells.append(fmt(m, h, sc))
+        toward = None
+        if st["slope"] is not None:
+            toward = (st["slope"] < 0) if better == "lower" else (st["slope"] > 0)
+        pv = hp.get(key, st["p"])
+        verdict = ("no clear trend" if pv is None or pv >= 0.05
+                   else ("grows for graph" if toward else "shrinks"))
+        md.append(f"| {hyp} | {lab} | " + " | ".join(cells) + " | " + fmt(st["slope"], st["ci"], sc)
+                  + " | " + ("" if st["p"] is None else f"{st['p']:.3g}") + " | "
+                  + (f"{hp[key]:.3g}" if key in hp else "") + " | "
+                  + verdict + " |")
+        row = {"hypothesis": hyp, "metric": key, "label": lab, "better": better,
+               "slope_per_doubling": None if st["slope"] is None else st["slope"] * sc,
+               "slope_ci95": None if st["ci"] is None else st["ci"] * sc,
+               "n_seeds": st["n"], "p": st["p"], "p_holm": hp.get(key), "toward_graph": toward,
+               "verdict": verdict}
+        for p in profs:
+            m, h, _ = ci(gaps[p])
+            row[f"gap_{nreq[p]}"] = None if m is None else m * sc
+            row[f"gap_{nreq[p]}_ci95"] = None if h is None else h * sc
+        rows.append(row)
+    # H4: memory size growth and lookup time
+    md += ["", "### H4: memory size and lookup time against workload size", "",
+           "| system | " + " | ".join(f"size at {nreq[p]}" for p in profs)
+           + " | growth exponent (1 = like the requests) | " + " | ".join(f"lookup ms at {nreq[p]}" for p in profs) + " |",
+           "|---|" + "---|" * (2 * len(profs) + 1)]
+    for s in ("full_graph", "full"):
+        sizes = {p: [all_runs[p][s][k].get("memory_size_end") for k in seeds] for p in profs}
+        per_seed = {k: [(np.log2(nreq[p]), None if not sizes[p][i] else float(np.log2(sizes[p][i])))
+                        for p in profs] for i, k in enumerate(seeds)}
+        st = _slope_stats(per_seed)
+        looks = {p: ci([all_runs[p][s][k].get("mem_lookup_ms_mean") for k in seeds]) for p in profs}
+        md.append(f"| {LABEL[s]} ({'routes' if s == 'full_graph' else 'cases'}) | "
+                  + " | ".join(fmt(*ci(sizes[p])[:2], 1) for p in profs) + " | "
+                  + fmt(st["slope"], st["ci"], 1) + " | "
+                  + " | ".join(fmt(looks[p][0], looks[p][1], 1) for p in profs) + " |")
+        row = {"hypothesis": "H4", "metric": f"memory_growth_exponent_{LABEL[s]}",
+               "slope_per_doubling": st["slope"], "slope_ci95": st["ci"], "n_seeds": st["n"], "p": st["p"]}
+        for p in profs:
+            row[f"size_{nreq[p]}"] = ci(sizes[p])[0]
+            row[f"lookup_ms_{nreq[p]}"] = looks[p][0]
+        rows.append(row)
+    md += ["", "Growth exponent: slope of log2(memory size) on log2(requests), per seed. "
+           "H4 expects graph well below flat, and graph lookup under 1 ms at every size.", ""]
+    _csv(os.path.join(out, "trend.csv"), rows)
+    open(os.path.join(out, "trend.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
+    _fig_gap(all_runs, profs, nreq, seeds, out)
+    return md
+
+
+def _fig_gap(all_runs, profs, nreq, seeds, out):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
+    x = np.array([nreq[p] for p in profs], float)
+    fig, axes = plt.subplots(1, 4, figsize=(14.0, 3.3))
+    panels = [("llm_per_escalation", "LLM calls / escalation\n(graph - flat)", 1),
+              ("memory_share_of_escalations", "Esc. decided by memory, pp\n(graph - flat)", 100),
+              ("completed_correct_rate", "Completed, correct type, pp\n(graph - flat)", 100)]
+    for ax, (key, lab, sc) in zip(axes, panels):
+        g = np.array([[_gap(all_runs[p]["full_graph"][k], all_runs[p]["full"][k], key) or np.nan
+                       for p in profs] for k in seeds], float) * sc
+        for row in g:
+            ax.plot(x, row, color=COLOR["full_graph"], alpha=0.25, lw=1)
+        m = np.nanmean(g, axis=0)
+        h = np.array([ci(list(g[:, j][~np.isnan(g[:, j])]))[1] or 0 for j in range(len(profs))])
+        ax.errorbar(x, m, yerr=h, color=COLOR["full_graph"], lw=2, marker="o", capsize=3)
+        ax.axhline(0, color="#888888", lw=0.8)
+        ax.set_xscale("log", base=2)
+        ax.set_xticks(x)
+        ax.set_xticklabels([f"{int(v):,}" for v in x])
+        ax.set_xlabel("requests per day")
+        ax.set_ylabel(lab)
+        ax.grid(axis="y", color="#dddddd", lw=0.6)
+    ax = axes[3]
+    for s, mk in (("full_graph", "o"), ("full", "s")):
+        ys = [ci([all_runs[p][s][k].get("memory_size_end") for k in seeds]) for p in profs]
+        ax.errorbar(x, [y[0] for y in ys], yerr=[y[1] or 0 for y in ys], color=COLOR[s], lw=2,
+                    marker=mk, capsize=3, label=f"{LABEL[s]} ({'routes' if s == 'full_graph' else 'cases'})")
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{int(v):,}" for v in x])
+    ax.set_xlabel("requests per day")
+    ax.set_ylabel("memory size at end of day")
+    ax.legend(frameon=False)
+    ax.grid(axis="y", color="#dddddd", lw=0.6)
+    fig.tight_layout()
+    fig.savefig(os.path.join(out, "fig_gap_vs_scale.png"), dpi=200)
+    plt.close(fig)
 
 
 def _figures_extended(runs, present, out):

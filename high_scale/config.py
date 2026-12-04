@@ -99,6 +99,12 @@ PROFILES = {
     "medium": {"data": "real", "n_requests": 6000, "n_zones": 10,
                "seeds": [0, 1, 2, 3, 4], "llm": "real", "n_devices": 1200,
                "horizon_s": HORIZON_S},
+    # large: the scale study (GRAPH_STUDY.md, "Scale to 10,000 requests") -
+    # the medium day with 10,000 requests and the same 1 device per 5
+    # requests; load is recalibrated to the same greedy-acceptance band.
+    "large": {"data": "real", "n_requests": 10000, "n_zones": 10,
+              "seeds": [0, 1, 2, 3, 4], "llm": "real", "n_devices": 2000,
+              "horizon_s": HORIZON_S},
     "full": {"data": "real", "n_requests": 12000, "n_zones": 10,
              "seeds": SEEDS, "llm": "real", "n_devices": 2400,
              "horizon_s": HORIZON_S},

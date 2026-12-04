@@ -197,3 +197,74 @@ python scripts\graph_study.py --scale quick,small,medium
 
 Push the new outputs as before, plus `results/scale_study` and the other
 profiles' `seed*.metrics.json` if they were run.
+
+## Scale to 10,000 requests (pre-registered 2026-12-04, before any `large` run)
+
+**Question.** Does graph memory's advantage over flat memory grow as the
+same system handles more requests? Earlier sizes could not say: quick
+compresses the day into 3 h, small had 3 seeds, and only medium showed a
+difference.
+
+**Design.** Three sizes on the same 24 h Milan day, the same 10 zones and
+50 nodes, the same models, graph weights and reuse bar (nothing tuned), the
+same 1 device per 5 requests, seeds 0-4 at every size:
+
+| profile | requests | devices | seeds |
+|---|---|---|---|
+| small | 2,000 | 400 | 0-4 (3 and 4 added) |
+| medium | 6,000 | 1,200 | 0-4 (done) |
+| large (new) | 10,000 | 2,000 | 0-4 |
+
+Each size's load is calibrated as before (service lifetimes scaled by K so
+that a greedy placer accepts 80-90%), so the nodes are about as busy at
+every size and only the amount of experience grows. `scale.md` reports K,
+the share of requests arriving at >= 85% utilisation, escalations per
+request and intent-cache hits and evictions per size, to show this.
+Acceptance is not expected to change; the study is about cost (LLM calls)
+and decision quality. Quick is listed but not fitted (compressed day).
+
+**Hypotheses** (graph - flat at 10,000 requests, and the trend):
+
+| | prediction | at 6,000 |
+|---|---|---|
+| H1 | fewer LLM calls per escalation, by more than at 6,000 | -0.029 |
+| H2 | a larger share of escalations decided by memory | +3.8 pp |
+| H3 | higher correct-type completion | +1.5 pp |
+| H4 | graph memory grows much more slowly than flat (growth exponent well below flat's); graph lookup stays < 1 ms | 285 routes vs 1,591 cases |
+| H5 | more net time saved per request by graph over flat | +8.1 ms |
+
+**Test.** Per seed, fit the graph - flat gap on log2(requests) over 2k, 6k
+and 10k; the slope is the change in the gap per doubling of requests. Report
+the mean slope, its 95% CI and a one-sample t-test against 0, Holm-corrected
+over H1-H3. A significant slope in graph's favour = "grows for graph"; no
+significant slope with the 10k gap about equal to the 6k gap = plateau; a
+significant slope against graph = "shrinks". All three are reported as found.
+Secondary (no correction): LLM calls per request, LLM calls per escalation
+and memory share after 300 escalations, tokens per request, setup latency
+mean and p95, escalated correct completion, losses after acceptance, failed
+memory tries, acceptance.
+
+**Run it** (after the medium study; model servers running as in step 3).
+Check the new workload first (phases 1-3 only, no model calls; prints K):
+```powershell
+python main.py --profile large --systems graph_study --to 3
+```
+Then the study (3 systems x 5 seeds; estimated 8-12 h; resumes after an
+interruption):
+```powershell
+python main.py --profile large --systems graph_study
+```
+The two missing small seeds (about 2 h):
+```powershell
+python main.py --profile small --systems graph_study --seeds 3,4
+```
+Analysis:
+```powershell
+python scripts\graph_study.py --profile large
+```
+```powershell
+python scripts\graph_study.py --scale small,medium,large
+```
+`--scale` stops without writing anything if a listed profile has no runs on
+the machine. Outputs in `results/scale_study/`: `scale.md/.csv` (per-size
+tables and the load check), `trend.md/.csv` (H1-H5), `fig_gap_vs_scale.png`.

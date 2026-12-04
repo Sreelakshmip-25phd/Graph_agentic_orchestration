@@ -8,6 +8,7 @@ interrupted run resumes; finished phases are skipped).
     python main.py                     # full campaign: 12k req/day x 10 seeds x all systems
     python main.py --from 5 --force    # re-run evaluation onwards
     python main.py --systems full,react --seeds 0,1
+    python main.py --profile large --systems graph_study --to 3   # workload + K only
 
 Phases:
   1  data foundation      real datasets (skipped for smoke)
@@ -60,6 +61,8 @@ def main():
     ap.add_argument("--profile", default=config.DEFAULT_PROFILE, choices=list(PROFILES))
     ap.add_argument("--from", dest="from_phase", type=int, default=1)
     ap.add_argument("--force", action="store_true", help="re-run phases >= --from even if done")
+    ap.add_argument("--to", dest="to_phase", type=int, default=6,
+                    help="stop after this phase (e.g. --to 3: build and calibrate the workload only)")
     ap.add_argument("--systems", default=None)
     ap.add_argument("--seeds", default=None)
     ap.add_argument("--import-data-from", default=None,
@@ -77,7 +80,7 @@ def main():
     if cfg["llm"] == "mock":
         print("NOTE: smoke profile uses the MOCK LLM and placeholder latencies - "
               "its outputs demonstrate the pipeline, they are NOT results.")
-    else:
+    elif a.to_phase >= 5:                  # phases 1-4 need no model server
         from llm_client import discover_providers
         if not discover_providers():
             sys.exit("No LLM provider configured. Start one (local_llm/README.md) and set "
@@ -88,6 +91,9 @@ def main():
         print("\n" + "=" * 70 + f"\nPhase {n}: {label}\n" + "=" * 70, flush=True)
         if n < a.from_phase:
             print("skip (--from)")
+            return
+        if n > a.to_phase:
+            print("skip (--to)")
             return
         if done() and not (a.force and n >= a.from_phase):
             print("skip (checkpoint reached)")
